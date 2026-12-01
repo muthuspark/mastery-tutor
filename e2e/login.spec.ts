@@ -6,6 +6,70 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { SiteHeaderFallback } from "../components/site-header-shell";
 test.use({ storageState: { cookies: [], origins: [] } });
 
+test("landing explains independent learning with an illustrative example and research sources", async ({ page }) => {
+  await page.goto("/login");
+  await expect(page).toHaveTitle("Newton | Follow your curiosity");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Follow your curiosity");
+  await expect(page.locator(".login-tagline")).toContainText("structured course");
+  const sample = page.getByRole("article", { name: "Where does a tree’s mass come from?" });
+  await expect(sample).toBeVisible();
+  await expect(page.getByText(/Illustrative example, not a live lesson/)).toBeVisible();
+  await expect(sample).toContainText("Sample learner response");
+  await expect(sample).toContainText("Sunlight supplies energy");
+  await expect(sample.locator("input, button")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: /Curiosity starts the journey/ })).toBeVisible();
+  const research = page.getByRole("region", { name: "A method with reasons behind it." });
+  for (const [name, href] of [
+    [/Retrieval practice: Roediger/, "https://www.psychologicalscience.org/journals/psychological-science/j.1467-9280.2006.01693.x/"],
+    [/Spaced practice: Cepeda/, "https://doi.org/10.1037/0033-2909.132.3.354"],
+    [/Pretesting: Richland/, "https://pubmed.ncbi.nlm.nih.gov/19751074/"],
+  ] as const) {
+    await expect(research.getByRole("link", { name })).toHaveAttribute("href", href);
+  }
+  await expect(research).toContainText("they do not measure outcomes from Newton itself");
+  await expect(page.getByRole("region", { name: "Before you begin." })).toContainText("AI generates lessons");
+  await expect(page.locator("form")).toHaveCount(1);
+});
+
+test("landing return action preserves email and OTP errors without sending another code", async ({ page }) => {
+  let sends = 0;
+  await page.route("**/api/auth/email-otp/send-verification-otp", route => {
+    sends++;
+    return route.fulfill({ json: { success: true } });
+  });
+  await page.route("**/api/auth/sign-in/email-otp", route => route.fulfill({
+    status: 400, json: { error: { message: "This code has expired. Request another code and try again." } },
+  }));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/login");
+  await expect(page.locator(".login-butterfly")).toHaveCSS("animation-name", "none");
+  const email = page.getByLabel("Email address");
+  const action = page.getByRole("link", { name: "Start learning", exact: true });
+  const target = page.getByRole("region", { name: "Your next question is a place to start." });
+  await email.fill("curious@example.com");
+  await action.focus();
+  await page.keyboard.press("Enter");
+  await expect(target).toBeFocused();
+  await expect(target).toHaveCSS("outline-style", "solid");
+  await page.keyboard.press("Tab");
+  await expect(email).toBeFocused();
+  await expect(email).toHaveValue("curious@example.com");
+  expect(sends).toBe(0);
+  await email.press("Enter");
+  const code = page.getByLabel("Login code");
+  await expect(code).toBeFocused();
+  await code.fill("123456");
+  await code.press("Enter");
+  await expect(target.getByRole("alert")).toContainText("expired");
+  await action.click();
+  await expect(target).toBeFocused();
+  await expect(code).toHaveValue("123456");
+  await expect(target.getByRole("alert")).toContainText("expired");
+  expect(sends).toBe(1);
+  await page.keyboard.press("Tab");
+  await expect(code).toBeFocused();
+});
+
 test("landing page keeps its learning sections and authentication controls reachable", async ({ page }) => {
   await page.goto("/login");
   await page.evaluate(() => document.fonts.ready);
@@ -17,6 +81,11 @@ test("landing page keeps its learning sections and authentication controls reach
       vertical: document.documentElement.scrollHeight > innerHeight,
     }));
     expect(overflow.horizontal, `${width} × ${height}`).toBe(false);
+    const action = page.getByRole("link", { name: "Start learning", exact: true });
+    await action.scrollIntoViewIfNeeded();
+    await expect(action).toBeInViewport();
+    await action.click();
+    await expect(page.locator("#start-learning")).toBeFocused();
     // The illustrated learning sections continue below the hero on narrow screens.
     await expect(page.getByRole("heading", { name: "Keep what you learn" })).toBeAttached();
     await page.getByRole("button", { name: "Email me a code" }).scrollIntoViewIfNeeded();
@@ -117,11 +186,17 @@ test("mobile login supports keyboard submission and a fresh course", async ({ pa
   await expect(page).toHaveURL(/\/course\//);
 });
 
-test("invitation and delivery errors are recoverable without exposing provider details", async ({ page }) => {
+test("anyone can sign up without an invitation", async ({ page }) => {
+  await signIn(page, "public-signup@example.com");
+  const response = await page.request.get("/api/auth/get-session");
+  expect(await response.json()).toMatchObject({ user: { email: "public-signup@example.com" } });
+  await page.reload();
+  await expect(page.getByLabel("What do you want to learn?")).toBeVisible();
+});
+
+test("delivery errors are recoverable without exposing provider details", async ({ page }) => {
   await page.goto("/login");
   await page.screenshot({ path: "test-results/login-desktop.png", fullPage: true });
-  await page.getByLabel("Email address").fill("uninvited@example.com"); await page.getByRole("button", { name: "Email me a code" }).click();
-  await expect(page.locator("#login-error")).toContainText("invitation-only");
   await page.getByLabel("Email address").fill("delivery-failure@example.com"); await page.getByRole("button", { name: "Email me a code" }).click();
   await expect(page.locator("#login-error")).toContainText("could not send your code"); await expect(page.getByText("private-provider-error")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Email me a code" })).toBeEnabled();
@@ -225,6 +300,9 @@ test("header observer catches actions inserted and removed before a paint", asyn
 test("signed-in header keeps actions through logo navigation and becomes public after logout", async ({ page }) => {
   const samples = await observeHeader(page);
   await signIn(page, "header@example.com");
+  await page.goto("/login");
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator(".login-form")).toHaveCount(0);
   await expect(page.locator(".site-header .account-navigation")).toBeVisible();
   for (const delay of [0, 400]) {
     await page.goto("/settings");
@@ -308,7 +386,7 @@ test("login adapts across narrow, tablet, landscape, and enlarged-text contexts"
     await expect(page.locator("#login-error")).toContainText("expired");
     expect(await email.count()).toBe(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    for (const button of await page.locator(".login-form button").all()) {
+    for (const button of await page.locator(".login-form button, .landing-start-link").all()) {
       const bounds = await button.boundingBox();
       expect(bounds!.height).toBeGreaterThanOrEqual(44);
       expect(bounds!.x).toBeGreaterThanOrEqual(0);

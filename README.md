@@ -69,9 +69,11 @@ npm run dev
 
 Open the exact origin configured in `BETTER_AUTH_URL` (default: [http://localhost:3000](http://localhost:3000)).
 
+For development from another device, set `BETTER_AUTH_URL` to the full LAN origin you open in the browser (for example, `http://192.168.1.24:3000`) and restart the development server. Next.js allows that configured hostname for its development connection; the authentication API requires the same origin. Opening a different hostname can leave the form unhydrated or cause authentication requests to be rejected.
+
 The development command applies SQLite migrations automatically. The database is created at `data/tutor.db`.
 
-## Private beta login and migration
+## Email signup, login, and migration
 
 Before starting, configure these values in this app’s own `.env`:
 
@@ -79,19 +81,16 @@ Before starting, configure these values in this app’s own `.env`:
 BETTER_AUTH_SECRET=generate-with-openssl-rand-base64-48
 BETTER_AUTH_URL=http://localhost:3000
 OWNER_EMAIL=owner@example.com
-INVITED_EMAILS=learner@example.com,another@example.com
 AI_PROVIDER=codex
 MAILTRAP_API_KEY=your-transactional-token
 FROM_EMAIL=tutor@your-verified-domain.com
 ```
 
-Generate a fresh secret with `openssl rand -base64 48`. Deployed production hosts require an HTTPS URL. To test a production build locally, run `npm run build` followed by `npm start`; HTTP is allowed only for loopback origins (`localhost`, `127.0.0.1`, or `[::1]`). Open the exact configured origin; HTTP over a LAN address is not allowed in production. The owner is automatically invited. Emails are trimmed and lowercased; plus aliases and address components are preserved. Removing an email from every invitation source blocks both new sign-ins and existing sessions on their next request. Restart after changing deployment environment variables.
+Generate a fresh secret with `openssl rand -base64 48`. Deployed production hosts require an HTTPS URL. To test a production build locally, run `npm run build` followed by `npm start`; HTTP is allowed only for loopback origins (`localhost`, `127.0.0.1`, or `[::1]`). Open the exact configured origin; HTTP over a LAN address is not allowed in production. Anyone can sign up by verifying an email code; no invitation is required. Emails are trimmed and lowercased; plus aliases and address components are preserved. Restart after changing deployment environment variables.
 
-The owner can invite learners from **Profile settings → Invite a learner**. Invitations are saved in SQLite and enable access immediately, without editing `.env` or restarting. The app sends an invitation email with its sign-in URL; the recipient requests their own OTP when signing in. Only the signed-in `OWNER_EMAIL` can use this form or its API. If email delivery fails, access stays enabled and the owner can retry or share the app link directly. Repeated invitations reuse the same access record and resend the email.
+The owner can send invitation emails from **Profile settings → Invite a learner**. These share the sign-in URL; recipients can also sign up directly. Only the signed-in `OWNER_EMAIL` can use this form or its API. Invitations are saved in SQLite, and repeated invitations resend the email. If delivery fails, the owner can retry or share the app link directly. `INVITED_EMAILS` is no longer used to restrict access.
 
-`INVITED_EMAILS` remains supported alongside database invitations. Removing an environment entry blocks access only if that email has no database invitation. Invitation removal is not available in the UI yet.
-
-`MAILTRAP_API_KEY` and `FROM_EMAIL` may be copied once from the existing `../agent/.env` configuration. This app never reads that sibling environment at runtime. Use a verified Mailtrap sending domain. Provider acceptance means the provider accepted the request, not confirmed inbox delivery. Verify actual receipt for the owner before inviting beta learners; controlled automated tests do not prove real delivery.
+`MAILTRAP_API_KEY` and `FROM_EMAIL` may be copied once from the existing `../agent/.env` configuration. This app never reads that sibling environment at runtime. Use a verified Mailtrap sending domain. Provider acceptance means the provider accepted the request, not confirmed inbox delivery. Verify actual receipt for the owner before sharing signup with learners; controlled automated tests do not prove real delivery.
 
 `npm run db:migrate` requires the explicit owner email and backs up an existing database to `<database>.before-login-<timestamp>.bak` before the ownership upgrade. It assigns legacy courses and the existing profile to that owner, preserves learning records, and verifies counts and foreign keys. Reruns preserve existing assignments. Keep backups private and stop other writers during the upgrade. Never set the owner to whichever learner registers first. `DATABASE_URL` accepts a relative or absolute SQLite file path; default is `data/tutor.db`. Use a single persistent server for this milestone.
 

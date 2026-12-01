@@ -8,7 +8,7 @@ This document replaces the previous Nexus template reference. Use it as the sour
 
 ## Direction
 
-Newton is a quiet place to keep learning. The interface combines a warm parchment canvas, geometric typography, orange actions, and small pixel-art illustrations. It should feel thoughtful and approachable while giving reading, practice, and saved progress priority.
+Newton is a quiet place to keep learning. The interface combines a warm parchment canvas, EB Garamond typography, orange actions, and small pixel-art illustrations. It should feel thoughtful and approachable while giving reading, practice, and saved progress priority.
 
 Use pixel art as a recognizable brand detail. Keep the working interface clear: readable type, familiar fields, explicit actions, and restrained separators.
 
@@ -41,13 +41,13 @@ Use orange selectively for the next action, progress, and active navigation deta
 
 ## Typography
 
-All pages use self-hosted EB Garamond for body text, navigation, forms, buttons, and metadata. Authenticated headings retain Roboto Condensed. Regular and italic variable fonts cover weights 400–800. Their font-face declarations live once in app/globals.css so initial loads and client navigation use the same type system.
+All pages use self-hosted EB Garamond for display headings, body text, navigation, forms, buttons, and metadata. Regular and italic variable fonts cover weights 400–800. Their font-face declarations live once in app/fonts/body.css, imported by app/globals.css so initial loads and client navigation use the same type system.
 
 | Element | Font | Typical size | Weight |
 | --- | --- | --- | --- |
-| Page heading | Roboto Condensed | 36–40px desktop; 30px mobile | 600–700 |
-| Featured course title | Roboto Condensed | 28px desktop; 24px mobile | 600 |
-| Section heading | Roboto Condensed | 20–24px | 600 |
+| Page heading | EB Garamond | 36–40px desktop; 30px mobile | 600–700 |
+| Featured course title | EB Garamond | 28px desktop; 24px mobile | 600 |
+| Section heading | EB Garamond | 20–24px | 600 |
 | Course and chapter row title | EB Garamond | 16–18px | 600 |
 | Body and controls | EB Garamond | 16px | 400–600 |
 | Supporting copy | EB Garamond | 14–15px | 400 |
@@ -55,7 +55,7 @@ All pages use self-hosted EB Garamond for body text, navigation, forms, buttons,
 
 Use modest negative tracking on headings, typically -0.03em to -0.04em. Keep body tracking natural and body line-height between 1.6 and 1.85. Limit lesson prose to roughly 65–75 characters per line.
 
-The approved landing page retains Pixelify Sans headings and EB Garamond body text as an intentional pixel-themed entrance. Do not apply those fonts to dense study lists or lesson content. Code uses a monospace font; mathematical notation retains KaTeX.
+The landing page also uses EB Garamond headings, inheriting the shared display token. Pixel artwork and the outlined logo remain brand details. Code uses a monospace font; mathematical notation retains KaTeX.
 
 Font files and their open-source licenses live in public/fonts. Serve fonts locally with font-display: swap.
 
@@ -84,7 +84,7 @@ Shared page padding is 24px vertically on desktop and 20px on narrow screens. In
 
 ### Landing page
 
-Use a compact header and footer, with Newton beneath the apple tree beside the email-code form. Fit the initial page into common desktop and portrait mobile viewports.
+Use a compact header and footer, with Newton beneath the apple tree beside the product introduction and a single email-code form. The public entrance is a scrollable page for self-directed learners. Below the illustrated method strip, show a clearly labeled illustrative lesson interaction, the learning philosophy, source-linked research explanations, practical answers, and a final Start learning link to the existing form. Use open sections with horizontal rules, a single bordered lesson example, and readable text widths. Stack the story naturally on mobile; never force the full page into one viewport. Preserve form state when returning through the native signup anchor. Research informs the design, without claims of Newton-specific outcome validation.
 
 Frame the entrance with horizontal rules below the header and above the footer, joined to the outer column guides. In the two-column desktop layout, add a full-height rule centered in the gap between artwork and sign-in. Omit that interior vertical rule when the layout stacks or the artwork is hidden. Use --layout-guide throughout.
 
@@ -140,7 +140,7 @@ Use browser Back and Forward for history navigation. Omit page-level back contro
 
 Use the single newton-logo.svg image with a compact, all-lowercase Pixelify Sans Semibold “newton” wordmark and an orange pixel-art apple replacing the “o”. The wordmark is outlined for consistent rendering without loading a font. Preserve its aspect ratio and use the image alt text “Newton”. Authenticated navigation uses Settings and Sign out with matching 16px pixel icons. Sign out uses the tertiary button style; Settings remains a navigation link. Settings opens within the app, so omit an external-link arrow. Authentication shows Private beta.
 
-All authenticated routes share the same header geometry, gutters, logo size, and navigation type. Do not override the header or footer independently on a route. The landing page may adjust its composition for its pixel typography and single-screen layout.
+All authenticated routes share the same header geometry, gutters, logo size, and navigation type. Do not override the header or footer independently on a route. The landing page may adjust its composition for its longer public introduction.
 
 Use a slim neutral footer with no divider. Center the single line “Read. Practice. Reflect.” in small muted text across pages.
 

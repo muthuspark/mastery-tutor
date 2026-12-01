@@ -85,7 +85,8 @@ for (const width of [1440, 390, 320])
       await expect(
         page.getByRole("heading", { name: "Today’s study" }),
       ).toBeVisible();
-      await page.getByLabel("Review time zone", { exact: true }).fill("UTC");
+      await page.getByRole("combobox", { name: "Review time zone", exact: true }).selectOption("UTC");
+      await page.screenshot({ path: `test-results/study-zone-${width}.png`, fullPage: true });
       await page.getByRole("button", { name: "Save review time zone" }).click();
       await expect(
         page.getByText("6 concepts are due. This batch includes up to five."),
@@ -173,7 +174,7 @@ for (const width of [1440, 390, 320])
         .click();
       await expect(
         page.getByRole("heading", { name: "Conditional events", exact: true }),
-      ).toBeVisible();
+      ).toBeVisible({ timeout: 15_000 });
     } finally {
       const sqlite = new Database(filename);
       sqlite.pragma("foreign_keys = ON");

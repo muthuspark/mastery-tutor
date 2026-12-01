@@ -1,11 +1,12 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { authConfig, isConfiguredInvite as isInvited, normalizeEmail, ownerEmail } from "./auth-config";
+import { authConfig, normalizeEmail, ownerEmail } from "./auth-config";
 afterEach(() => vi.unstubAllEnvs());
 it("normalizes email case and whitespace without rewriting address components", () => {
-  vi.stubEnv("OWNER_EMAIL", " Owner@Example.com "); vi.stubEnv("INVITED_EMAILS", " First.Last+beta@example.com,second@example.com");
-  expect(ownerEmail()).toBe("owner@example.com"); expect(isInvited("OWNER@example.com")).toBe(true);
+  vi.stubEnv("OWNER_EMAIL", " Owner@Example.com ");
+  expect(ownerEmail()).toBe("owner@example.com");
   expect(normalizeEmail(" First.Last+Beta@Example.com ")).toBe("first.last+beta@example.com");
-  expect(isInvited("first.last+beta@example.com")).toBe(true); expect(isInvited("firstlast@example.com")).toBe(false); expect(isInvited("first.last@example.com")).toBe(false);
+  expect(normalizeEmail("firstlast@example.com")).toBe("firstlast@example.com");
+  expect(normalizeEmail("first.last@example.com")).toBe("first.last@example.com");
 });
 it("fails clearly for missing settings and requires HTTPS for deployed production hosts", () => {
   vi.stubEnv("BETTER_AUTH_SECRET", ""); expect(authConfig).toThrow("BETTER_AUTH_SECRET");

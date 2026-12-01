@@ -1,4 +1,3 @@
-import { isInvited } from "./invitations";
 import "server-only";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -11,7 +10,7 @@ import { chapters, courses } from "./db/schema";
 
 export async function currentUser(requestHeaders?: Headers) {
   const result = await getAuth().api.getSession({ headers: requestHeaders ?? await headers() });
-  return result && isInvited(result.user.email) ? result.user : null;
+  return result?.user ?? null;
 }
 export async function requirePageUser() {
   const user = await currentUser();

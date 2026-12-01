@@ -64,8 +64,8 @@ beforeEach(() => {
 });
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
-describe("private beta authentication", () => {
-  it("normalizes invited emails, hashes codes, creates accounts once, and invalidates logout sessions", async () => {
+describe("email authentication", () => {
+  it("normalizes emails, hashes codes, creates accounts once, and invalidates logout sessions", async () => {
     expect((await send("  OWNER@EXAMPLE.COM ")).status).toBe(200);
     const code = state.codes.get("owner@example.com")!;
     expect(code).toMatch(/^\d{6}$/); expect(JSON.stringify(db.select().from(verification).all())).not.toContain(code);
@@ -89,16 +89,24 @@ describe("private beta authentication", () => {
     expect((await (await listCourses()).json()).courses[0].topic).toBe("Legacy learning");
     expect(await (await getProfile()).json()).toEqual({ aboutMe: "Legacy background" });
   });
-  it("blocks uninvited sends, signups, removed invites, and disabled authentication endpoints", async () => {
-    expect((await send("stranger@example.com")).status).toBe(403); expect(fetch).not.toHaveBeenCalled();
-    expect((await verify("stranger@example.com", "123456")).status).toBe(403);
-    expect((await POST(request("sign-up/email", { email: "second@example.com", password: "password" }))).status).toBe(404);
-    await login("second@example.com");
+  it("allows signup and session access without an invitation", async () => {
     vi.stubEnv("INVITED_EMAILS", "");
-    expect((await listCourses()).status).toBe(401);
-    expect(await (await GET(new Request("http://localhost:3100/api/auth/get-session", { headers: state.headers }))).json()).toBeNull();
-    clearLimits(); vi.stubEnv("INVITED_EMAILS", "second@example.com"); await send("second@example.com");
-    vi.stubEnv("INVITED_EMAILS", ""); expect((await verify("second@example.com", state.codes.get("second@example.com")!)).status).toBe(403);
+    expect(db.select().from(invitations).all()).toHaveLength(0);
+    expect((await send(" New.Learner+Study@Example.com ")).status).toBe(200);
+    const email = "new.learner+study@example.com";
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect((await verify(email, "not-a-code")).status).toBe(400);
+    expect(db.select().from(user).all()).toHaveLength(0);
+    const response = await verify(email, state.codes.get(email)!);
+    expect(response.status).toBe(200);
+    expect(db.select().from(user).get()).toMatchObject({ email, emailVerified: true });
+    state.headers.set("cookie", response.headers.getSetCookie().map(v => v.split(";")[0]).join("; "));
+    expect((await listCourses()).status).toBe(200);
+    expect(await (await GET(new Request("http://localhost:3100/api/auth/get-session", { headers: state.headers }))).json()).toMatchObject({ user: { email } });
+    await login(email);
+    expect(db.select().from(user).all()).toHaveLength(1);
+    expect(db.select().from(invitations).all()).toHaveLength(0);
+    expect((await POST(request("sign-up/email", { email, password: "password" }))).status).toBe(404);
   });
   it("rejects exhausted, expired, replaced, and concurrently replayed codes", async () => {
     await send(); const first = state.codes.get("owner@example.com")!;

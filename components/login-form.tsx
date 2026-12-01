@@ -65,6 +65,5 @@ export function LoginForm() {
       <button type="button" className="button-secondary" disabled={busy || cooldown > 0} onClick={() => void requestCode()}>{cooldown ? `Resend in ${cooldown}s` : "Resend code"}</button>
       <button type="button" className="button-tertiary" disabled={busy} onClick={() => { setSent(false); setCode(""); setError(""); setCooldown(0); setTimeout(() => emailRef.current?.focus(), 0); }}>Change email</button>
     </div> : null}
-    {!sent ? <p className="login-invitation ui mt-8 text-sm text-[var(--muted)]">Access is by invitation.</p> : null}
   </form>;
 }

@@ -7,10 +7,6 @@ export function ownerEmail() {
   return email;
 }
 export const isOwner = (email: string) => normalizeEmail(email) === ownerEmail();
-export function isConfiguredInvite(email: string) {
-  const invited = (process.env.INVITED_EMAILS ?? "").split(/[;,\n]/).map(normalizeEmail).filter(Boolean);
-  return new Set([ownerEmail(), ...invited]).has(normalizeEmail(email));
-}
 export function authConfig() {
   const secret = process.env.BETTER_AUTH_SECRET?.trim();
   if (!secret || secret.length < 32) throw new Error("Configure BETTER_AUTH_SECRET with at least 32 random characters.");

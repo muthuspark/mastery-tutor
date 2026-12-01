@@ -196,6 +196,15 @@ export function TodaysStudy() {
 function ReviewTimeZone({ initialZone }: { initialZone: string }) {
   const [zone, setZone] = useState(initialZone),
     client = useQueryClient();
+  const [timeZones] = useState(() =>
+    Array.from(new Set([
+      "UTC",
+      initialZone,
+      ...(typeof Intl.supportedValuesOf === "function"
+        ? Intl.supportedValuesOf("timeZone")
+        : []),
+    ])).sort(),
+  );
   const save = useMutation({
     mutationFn: () =>
       studyRequest("/api/study/preferences", {
@@ -215,18 +224,22 @@ function ReviewTimeZone({ initialZone }: { initialZone: string }) {
     >
       <label>
         Review time zone
-        <input
+        <select
           className="field"
           value={zone}
           onChange={(event) => setZone(event.target.value)}
           required
-          maxLength={100}
-          autoComplete="off"
-        />
+          disabled={save.isPending}
+        >
+          {timeZones.map((timeZone) => (
+            <option key={timeZone} value={timeZone}>
+              {timeZone.replaceAll("_", " ")}
+            </option>
+          ))}
+        </select>
       </label>
       <p>
-        Use a time zone such as Asia/Kolkata or UTC. Due dates stay the same
-        when you change it.
+        Type to jump to a time zone. Due dates stay the same when you change it.
       </p>
       <button className="button-secondary" disabled={save.isPending}>
         {save.isPending ? "Saving…" : "Save review time zone"}

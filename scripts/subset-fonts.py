@@ -13,8 +13,6 @@ from fontTools.ttLib import TTFont
 
 ROOT = Path(__file__).resolve().parent.parent
 FONTS = [
-    ("roboto-condensed-variable.woff2", "Roboto Condensed", "normal", "100 900", "body"),
-    ("roboto-condensed-italic-variable.woff2", "Roboto Condensed", "italic", "100 900", "body"),
     ("eb-garamond-variable.woff2", "EB Garamond", "normal", "400 800", "body"),
     ("eb-garamond-italic-variable.woff2", "EB Garamond", "italic", "400 800", "body"),
     ("pixelify-sans-semibold.ttf", "Newton Pixel", "normal", "600", "entrance"),

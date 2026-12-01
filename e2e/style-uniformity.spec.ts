@@ -81,7 +81,7 @@ test("crawls page families and checks the shared visual system", async ({ page }
       if (!process.env.STYLE_AUDIT_BASELINE) {
         expect(styles.background, name).toBe("rgb(247, 243, 232)");
         expect(styles.bodyFont, name).toContain("EB Garamond");
-        expect(styles.headingFont, name).toContain("Roboto Condensed");
+        expect(styles.headingFont, name).toContain("EB Garamond");
         expect(styles.header, name).toEqual(referenceHeader);
         expect(styles.footerBackground, name).toBe("rgba(0, 0, 0, 0)");
         expect(styles.overflow, name).toBe(false);
@@ -107,7 +107,7 @@ test("crawls page families and checks the shared visual system", async ({ page }
         const result = await inspect("quiz-result", width);
         if (!process.env.STYLE_AUDIT_BASELINE) {
           expect(result.bodyFont).toContain("EB Garamond");
-          expect(result.headingFont).toContain("Roboto Condensed");
+          expect(result.headingFont).toContain("EB Garamond");
           expect(result.header).toEqual(referenceHeader);
           expect(result.overflow).toBe(false);
         }
@@ -117,7 +117,7 @@ test("crawls page families and checks the shared visual system", async ({ page }
   writeFileSync("test-results/style-audit.json", JSON.stringify(records, null, 2));
 });
 
-test("login retains its approved pixel typography within the parchment visual system", async ({ browser }) => {
+test("login shares EB Garamond display typography within the parchment visual system", async ({ browser }) => {
   const context = await browser.newContext({ storageState: { cookies: [], origins: [] } });
   const page = await context.newPage();
   await page.route("**/api/auth/email-otp/send-verification-otp", route => route.fulfill({ json: { success: true } }));
@@ -128,7 +128,7 @@ test("login retains its approved pixel typography within the parchment visual sy
     await page.setViewportSize({ width, height: 900 });
     const styles = await page.evaluate(() => ({ background: getComputedStyle(document.body).backgroundColor, font: getComputedStyle(document.querySelector("h1")!).fontFamily, bodyFont: getComputedStyle(document.body).fontFamily, overflow: document.documentElement.scrollWidth > innerWidth }));
     expect(styles.background).toBe("rgb(247, 243, 232)");
-    expect(styles.font).toContain("Newton Pixel");
+    expect(styles.font).toContain("EB Garamond");
     expect(styles.bodyFont).toContain("EB Garamond");
     expect(styles.overflow).toBe(false);
     await page.screenshot({ path: `test-results/style-audit/login-${width}.png`, fullPage: true });

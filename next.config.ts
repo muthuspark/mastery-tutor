@@ -1,5 +1,9 @@
 import type { NextConfig } from "next";
 
+const authHostname = process.env.BETTER_AUTH_URL
+  ? new URL(process.env.BETTER_AUTH_URL).hostname
+  : "localhost";
+
 const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR ?? ".next",
   async headers() {
@@ -9,7 +13,7 @@ const nextConfig: NextConfig = {
     ];
   },
   poweredByHeader: false,
-  allowedDevOrigins: ["127.0.0.1"],
+  allowedDevOrigins: ["127.0.0.1", authHostname],
 };
 
 export default nextConfig;

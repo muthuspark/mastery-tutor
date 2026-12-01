@@ -46,7 +46,7 @@
   --sans: var(--body);
   --serif: var(--sans);
   --mono: var(--sans);
-  --display: "Roboto Condensed", system-ui, sans-serif;
+  --display: "EB Garamond", Georgia, serif;
   --radius-control: 0;
   --radius-panel: 0;
   --radius-dialog: 0;

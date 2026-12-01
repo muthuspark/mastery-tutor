@@ -83,9 +83,10 @@ it("shows future-only dates without a review action", async () => {
 });
 it("offers inline saved time-zone setup", async () => {
   const client = mount({ ...data, setupRequired: true });
-  expect(await screen.findByLabelText("Review time zone")).toBeVisible();
-  fireEvent.change(screen.getByLabelText("Review time zone"), {
-    target: { value: "Asia/Kolkata" },
+  expect(await screen.findByRole("combobox", { name: "Review time zone" })).toBeVisible();
+  expect(screen.getByRole("option", { name: /^UTC$/ })).toBeInTheDocument();
+  fireEvent.change(screen.getByRole("combobox", { name: "Review time zone" }), {
+    target: { value: "America/New_York" },
   });
   fireEvent.click(
     screen.getByRole("button", { name: "Save review time zone" }),
@@ -95,11 +96,29 @@ it("offers inline saved time-zone setup", async () => {
       "/api/study/preferences",
       expect.objectContaining({
         method: "PUT",
-        body: JSON.stringify({ timeZone: "Asia/Kolkata" }),
+        body: JSON.stringify({ timeZone: "America/New_York" }),
       }),
     ),
   );
   client.clear();
+});
+it("preserves a saved time-zone alias even when it is absent from the supported list", async () => {
+  const supported = vi.spyOn(Intl, "supportedValuesOf").mockReturnValue(["Europe/London"]);
+  const client = mount({ ...data, timeZone: "Asia/Calcutta" });
+  try {
+    await screen.findByRole("button", { name: "Start review" });
+    fireEvent.click(screen.getByText("Review time zone: Asia/Calcutta"));
+    expect(screen.getByRole("combobox", { name: "Review time zone" })).toHaveValue("Asia/Calcutta");
+    expect(screen.getByRole("option", { name: /^UTC$/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Save review time zone" }));
+    await waitFor(() => expect(fetch).toHaveBeenCalledWith(
+      "/api/study/preferences",
+      expect.objectContaining({ body: JSON.stringify({ timeZone: "Asia/Calcutta" }) }),
+    ));
+  } finally {
+    supported.mockRestore();
+    client.clear();
+  }
 });
 it("keeps a failed recommendation read recoverable", async () => {
   const client = mount();

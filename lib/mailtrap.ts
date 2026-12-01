@@ -34,5 +34,5 @@ export async function sendLoginCode(email: string, otp: string) {
 }
 export async function sendInvitationEmail(email: string, appURL: string) {
   await sendEmail(email, "You’re invited to Newton",
-    `You’re invited to the Newton private beta.\n\nOpen ${appURL} and sign in with this email address. We’ll email you a six-digit login code when you sign in.\n\nCreate a course, study at your own pace, and return to your private learning workspace anytime.\n\nIf you weren’t expecting this invitation, you can ignore this email.`, "Invitation");
+    `You’re invited to learn with Newton.\n\nOpen ${appURL} and sign in with this email address. We’ll email you a six-digit login code when you sign in.\n\nCreate a course, study at your own pace, and return to your private learning workspace anytime.\n\nIf you weren’t expecting this invitation, you can ignore this email.`, "Invitation");
 }

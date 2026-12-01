@@ -21,9 +21,9 @@ it("supports code paste/autofill, failed verification, replacement, and email co
   fireEvent.click(screen.getByRole("button", { name: "Email me a code" })); await screen.findByLabelText("Login code");
   expect(JSON.parse(fetcher.mock.calls[2][1].body)).toEqual({ email: "second@example.com", type: "sign-in" });
 });
-it("keeps delivery failures retryable and shows invitation errors", async () => {
-  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ error: { message: "Invitation-only." } }, { status: 403 })));
+it("keeps delivery failures retryable", async () => {
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ error: { message: "We could not send your code." } }, { status: 503 })));
   render(<QueryClientProvider client={new QueryClient()}><LoginForm /></QueryClientProvider>);
   fireEvent.change(screen.getByLabelText("Email address"), { target: { value: "unknown@example.com" } }); fireEvent.click(screen.getByRole("button", { name: "Email me a code" }));
-  await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Invitation-only.")); expect(screen.getByRole("button", { name: "Email me a code" })).toBeEnabled();
+  await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("We could not send your code.")); expect(screen.getByRole("button", { name: "Email me a code" })).toBeEnabled();
 });

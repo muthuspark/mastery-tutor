@@ -9,7 +9,7 @@ import { sample, profiles } from './profile-page-load.mjs';
 async function main() {
   await mkdir('output/page-load-checks', { recursive: true });
   const manifest = JSON.parse(await readFile('public/fonts/optimized/manifest.json'));
-  const source = 'public/fonts/optimized/' + manifest.fonts[2].subsets.find(s => s.range === 'common').file;
+  const source = 'public/fonts/optimized/' + manifest.fonts.find(font => font.family === 'EB Garamond' && font.style === 'normal').subsets.find(s => s.range === 'common').file;
   const original = await readFile(source);
   const revised = execFileSync('python3', ['-c', 'from fontTools.ttLib import TTFont;from io import BytesIO;import sys;f=TTFont(sys.argv[1],recalcTimestamp=False);f["head"].fontRevision+=0.001;o=BytesIO();f.save(o);sys.stdout.buffer.write(o.getvalue())', source]);
   const versions = [original, revised].map(data => '/fonts/optimized/cache-check.' + createHash('sha256').update(data).digest('hex').slice(0, 12) + '.woff2');
@@ -58,7 +58,7 @@ async function main() {
     await check('Latin accents, combining marks, Greek and Cyrillic match original fonts', () => withPage(undefined, async page => {
       await page.goto(server.origin + '/login');
       await page.addStyleTag({ content: [
-        ['EB Garamond', 'eb-garamond', '400 800'], ['Roboto Condensed', 'roboto-condensed', '100 900'],
+        ['EB Garamond', 'eb-garamond', '400 800'],
       ].flatMap(([family, file, weight]) => ['normal', 'italic'].map(style => `@font-face{font-family:"Reference ${family}";font-style:${style};font-weight:${weight};src:url(/fonts/${file}${style === 'italic' ? '-italic' : ''}-variable.woff2)}`)).join('\n') });
       await page.evaluate(() => {
         const proof = document.createElement('div'); proof.id = 'font-proof';
@@ -67,7 +67,7 @@ async function main() {
         proof.textContent = 'Caffè e\u0301 a\u0308 ffi office. Ελληνικά α\u0301 Русский и\u0301 0123456789';
         document.body.append(proof);
       });
-      for (const family of ['EB Garamond', 'Roboto Condensed']) for (const style of ['normal', 'italic']) {
+      for (const family of ['EB Garamond']) for (const style of ['normal', 'italic']) {
         const images = [];
         for (const reference of [false, true]) {
           await page.locator('#font-proof').evaluate(async (e, { family, style, reference }) => {
@@ -103,13 +103,13 @@ async function main() {
         await page.setViewportSize({ width, height: 900 }); await page.goto(server.origin + '/');
         await page.evaluate(() => document.fonts.ready);
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-        expect(await page.locator('h1').evaluate(e => getComputedStyle(e).fontFamily)).toContain('Roboto Condensed');
+        expect(await page.locator('h1').evaluate(e => getComputedStyle(e).fontFamily)).toContain('EB Garamond');
         expect(await page.locator('body').evaluate(e => getComputedStyle(e).fontFamily)).toContain('EB Garamond');
       }
       const loads = await page.evaluate(async () => {
         const text = 'Café Ελληνικά Русский →';
         const counts = [];
-        for (const face of ['400 24px "EB Garamond"', 'italic 600 24px "EB Garamond"', '700 24px "Roboto Condensed"', 'italic 500 24px "Roboto Condensed"']) counts.push((await document.fonts.load(face, text)).length);
+        for (const face of ['400 24px "EB Garamond"', 'italic 600 24px "EB Garamond"', '700 24px "EB Garamond"', 'italic 500 24px "EB Garamond"']) counts.push((await document.fonts.load(face, text)).length);
         return counts;
       });
       expect(loads.every(n => n > 0)).toBe(true);
