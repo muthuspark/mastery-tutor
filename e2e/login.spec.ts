@@ -6,6 +6,48 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { SiteHeaderFallback } from "../components/site-header-shell";
 test.use({ storageState: { cookies: [], origins: [] } });
 
+test("login controls meet contrast thresholds and avoid excess mobile image and font downloads", async ({ browser }) => {
+  const context = await browser.newContext({ baseURL: test.info().project.use.baseURL, viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, storageState: { cookies: [], origins: [] } });
+  try {
+    const page = await context.newPage();
+    await page.goto("/login");
+    await page.evaluate(() => document.fonts.ready);
+    const contrast = await page.evaluate(() => {
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 1;
+      const context = canvas.getContext("2d")!;
+      const luminance = (color: string) => {
+        context.clearRect(0, 0, 1, 1);
+        context.fillStyle = color;
+        context.fillRect(0, 0, 1, 1);
+        const [r, g, b] = Array.from(context.getImageData(0, 0, 1, 1).data).slice(0, 3).map(value => {
+          const channel = value / 255;
+          return channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4;
+        });
+        return .2126 * r + .7152 * g + .0722 * b;
+      };
+      const ratio = (a: string, b: string) => {
+        const values = [luminance(a), luminance(b)].sort((a, b) => b - a);
+        return (values[0] + .05) / (values[1] + .05);
+      };
+      const button = document.querySelector(".login-form button")!;
+      const field = getComputedStyle(document.querySelector("#login-email")!);
+      return {
+        button: ratio(getComputedStyle(button).color, getComputedStyle(button, "::after").backgroundColor),
+        border: ratio(field.borderTopColor, field.backgroundColor),
+      };
+    });
+    expect(contrast.button).toBeGreaterThanOrEqual(4.5);
+    expect(contrast.border).toBeGreaterThanOrEqual(3);
+    const hero = page.getByRole("img", { name: /Isaac Newton/ });
+    expect(new URL(await hero.evaluate(image => (image as HTMLImageElement).currentSrc)).searchParams.get("w")).toBe("384");
+    const extraFonts = await page.evaluate(() => performance.getEntriesByType("resource").filter(entry => entry.name.includes("/fonts/optimized/eb-garamond-variable-other")));
+    expect(extraFonts).toHaveLength(0);
+  } finally {
+    await context.close();
+  }
+});
+
 test("landing explains independent learning with an illustrative example and research sources", async ({ page }) => {
   await page.goto("/login");
   await expect(page).toHaveTitle("Newton | Follow your curiosity");
@@ -375,6 +417,11 @@ test("login adapts across narrow, tablet, landscape, and enlarged-text contexts"
     await page.goto("/login");
     if (viewport.enlarged) await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
     await page.evaluate(() => document.fonts.ready);
+    if (viewport.enlarged) await expect(page.locator("html")).toHaveCSS("font-size", "32px");
+    const submit = page.locator('.login-form button[type="submit"]');
+    const label = submit.locator("span");
+    expect((await label.boundingBox())!.width).toBeGreaterThan(0);
+    expect((await submit.boundingBox())!.height).toBeLessThan(200);
     const email = page.getByLabel("Email address");
     expect(await email.evaluate(node => parseFloat(getComputedStyle(node).fontSize))).toBeGreaterThanOrEqual(16);
     await email.fill("learner.with.a.long.email.address@example.com");
@@ -384,6 +431,7 @@ test("login adapts across narrow, tablet, landscape, and enlarged-text contexts"
     await code.fill("123456");
     await code.press("Enter");
     await expect(page.locator("#login-error")).toContainText("expired");
+    if (viewport.enlarged) await expect(page.locator("html")).toHaveCSS("font-size", "32px");
     expect(await email.count()).toBe(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     for (const button of await page.locator(".login-form button, .landing-start-link").all()) {
@@ -392,6 +440,8 @@ test("login adapts across narrow, tablet, landscape, and enlarged-text contexts"
       expect(bounds!.x).toBeGreaterThanOrEqual(0);
       expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(viewport.width);
     }
+    expect((await label.boundingBox())!.width).toBeGreaterThan(0);
+    expect((await submit.boundingBox())!.height).toBeLessThan(200);
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({ path: `test-results/login-adapt-${viewport.width}-${viewport.height}${viewport.enlarged ? "-large-text" : ""}.png`, fullPage: true });
     await page.getByRole("button", { name: "Change email" }).click();

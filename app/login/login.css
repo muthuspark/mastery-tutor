@@ -62,7 +62,7 @@ body:has(.login-page) .site-header { min-height: 4.25rem; padding-block: 0.75rem
 .login-start-title { margin: 1.75rem 0 0; font-size: 1.125rem; font-weight: 600; }
 .login-start-help { margin-top: .25rem; font-size: 1rem; color: var(--muted); }
 #start-learning { scroll-margin-top: 1.5rem; }
-#start-learning:focus { outline: 2px solid #546b38; outline-offset: 8px; }
+#start-learning:focus { outline: 2px solid var(--focus-ring); outline-offset: 8px; }
 .login-page .login-form {
   position: relative;
   isolation: isolate;
@@ -88,26 +88,26 @@ body:has(.login-page) .site-header { min-height: 4.25rem; padding-block: 0.75rem
 .login-page .field {
   min-height: 3.25rem;
   padding: 0.625rem 1.25rem;
-  border: 1px solid #a09b86;
+  border: 1px solid var(--control-border);
   border-radius: 0;
   background: var(--paper);
   font: 400 1.125rem/1.5 var(--sans);
   box-shadow: none;
 }
 .login-page .field::placeholder { color: #737366; }
-.login-page .field:focus { border-color: #546b38; outline: 2px solid #546b38; outline-offset: 3px; }
+.login-page .field:focus { border-color: var(--focus-ring); outline: 2px solid var(--focus-ring); outline-offset: 3px; }
 .login-page .field[aria-invalid="true"] { border-color: #a44424; }
 .login-page .login-code { letter-spacing: 0.35em; font-size: 1.25rem; }
 .login-page .button-primary {
-  display: grid;
-  grid-template-columns: 1.5rem minmax(0, 1fr) 1.5rem;
+  display: flex;
+  gap: .75rem;
   min-height: 3.25rem;
   margin-top: 1.25rem;
   padding: 0.75rem 1.125rem;
   font-size: 1.125rem;
 }
-.login-page .button-primary > span { grid-column: 2; }
-.login-submit-arrow { grid-column: 3; pointer-events: none; }
+.login-page .button-primary > span { min-width: 0; }
+.login-submit-arrow { flex-shrink: 0; pointer-events: none; }
 .login-recovery { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1rem; margin-top: 1rem; }
 .login-recovery button { min-height: 2.75rem; padding-block: 0.5rem; font-size: 1rem; text-underline-offset: 0.2em; cursor: pointer; }
 
@@ -125,7 +125,8 @@ body:has(.login-page) .site-header { min-height: 4.25rem; padding-block: 0.75rem
 .landing-story h3 { margin: 0; font-size: 1.5rem; line-height: 1.25; font-weight: 600; }
 .landing-story p { margin: 1rem 0 0; max-width: 65ch; }
 .landing-story a:not(.button-primary) { color: var(--ink); text-decoration: underline; text-underline-offset: .2em; }
-.landing-story a:focus-visible { outline: 2px solid #546b38; outline-offset: 4px; }
+.landing-story a:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4px; }
+.landing-link-arrow { display: inline-block; width: 1em; height: 1em; vertical-align: -.125em; }
 .landing-example { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 5rem); align-items: start; }
 .landing-story .landing-eyebrow { margin: 0 0 1rem; font-size: 1rem; color: var(--muted); }
 .landing-story .landing-example-note { margin-top: 1.5rem; font-size: 1rem; color: var(--muted); }
@@ -151,7 +152,8 @@ body:has(.login-page) .site-header { min-height: 4.25rem; padding-block: 0.75rem
 .landing-questions dt { font-weight: 600; }
 .landing-questions dd { margin: .5rem 0 0; color: var(--muted); }
 .landing-invitation { display: flex; align-items: center; justify-content: space-between; gap: 2rem; }
-.login-page .landing-start-link { display: inline-flex; gap: 2rem; align-items: center; justify-content: center; flex-shrink: 0; margin: 0; width: auto; min-height: 3.25rem; text-decoration: none; }
+.login-page .landing-start-link { display: inline-flex; gap: .75rem; align-items: center; justify-content: center; flex-shrink: 0; margin: 0; width: auto; min-height: 3.25rem; text-decoration: none; }
+.landing-start-link svg { flex-shrink: 0; }
 body:has(.login-page) .site-footer { background: transparent; }
 body:has(.login-page) .footer-books { display: none; }
 body:has(.login-page) .site-footer-content { min-height: 2.5rem; padding-block: 0.5rem; }
@@ -177,6 +179,7 @@ body:has(.login-page) .site-footer-content { min-height: 2.5rem; padding-block: 
   .login-illustration { width: 12rem; }
   .login-page .login-form { padding: 1.25rem; }
   .login-page .button-primary { padding-inline: 0.75rem; font-size: 1.125rem; }
+  .login-submit-arrow, .landing-start-link svg { display: none; }
   .learning-world { grid-template-columns: 1fr; padding-block: 0.5rem; }
   .learning-world > section { display: grid; grid-template-columns: min(6rem, 22vw) minmax(0, 1fr); column-gap: min(1rem, 4vw); text-align: left; padding: 1.25rem 0; }
   .learning-world > section + section { border-left: 0; border-top: 1px solid #c9ccac; }

@@ -101,6 +101,11 @@ Non-goals:
 - AC-007: Visual inspection confirms the established orchard, parchment, typography, orange CTA, and responsive reading hierarchy; no new external image/font dependency or live demo service.
 - AC-008: Relevant automated browser/auth checks, lint, typecheck, and production build pass or any independently established pre-existing blocker is explicitly recorded with its impact.
 
+- AC-009: Primary action text has at least 4.5:1 contrast and input boundaries at least 3:1 on their backgrounds. Focus colors use a shared semantic token.
+- AC-010: At 320px and 200% text, primary labels retain positive width, wrap into readable words, and keep button height below 200px without horizontal overflow.
+- AC-011: Decorative arrows use vector icons without downloading an additional text-font subset. At a 390px viewport and 2x pixel ratio, the 192px orchard selects the 384px image candidate.
+- AC-012: Login requests stop waiting after 30 seconds and outstanding requests abort on unmount. Timeouts and service failures preserve entered values and allow retry; only explicit invalid-input/code responses mark fields invalid.
+
 ## Explanation and Output Artifacts
 
 <!-- Format: Use a Markdown bullet list with separate `Audience:`, `Writing profile:`, `Primary artifact:`, `Supporting artifacts:`, and `Accessibility:` fields. Prefer an 80% ASD-STE100 controlled-language style for explanatory prose unless strict ASD-STE100 or plain language is required. Choose the clearest medium: prose, diagram, interactive HTML, or narrated explainer video. State the topic, purpose, interaction or narration needs, delivery location, and acceptance evidence for each requested artifact. -->

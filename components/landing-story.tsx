@@ -1,3 +1,5 @@
+import { PixelArrow } from "./pixel-arrow";
+
 export function LandingStory() {
   return <div className="landing-story">
     <section className="landing-example landing-section" aria-labelledby="example-title">
@@ -37,17 +39,17 @@ export function LandingStory() {
         <article>
           <h3>Bring an idea to mind.</h3>
           <div><p>Recalling an idea is itself practice. In experiments with prose passages, retrieval practice improved delayed retention compared with repeated study. Newton asks you to recall and explain, then gives feedback on your answer.</p>
-            <a href="https://www.psychologicalscience.org/journals/psychological-science/j.1467-9280.2006.01693.x/">Retrieval practice: Roediger &amp; Karpicke, 2006 <span aria-hidden="true">↗</span></a></div>
+            <a href="https://www.psychologicalscience.org/journals/psychological-science/j.1467-9280.2006.01693.x/">Retrieval practice: Roediger &amp; Karpicke, 2006 <PixelArrow direction="up-right" className="landing-link-arrow" /></a></div>
         </article>
         <article>
           <h3>Come back to it later.</h3>
           <div><p>Practice spread across time can support later recall. A review of distributed-practice research found that useful spacing depends on how long knowledge needs to be retained. Newton schedules concepts for later review as you practice.</p>
-            <a href="https://doi.org/10.1037/0033-2909.132.3.354">Spaced practice: Cepeda and colleagues, 2006 <span aria-hidden="true">↗</span></a></div>
+            <a href="https://doi.org/10.1037/0033-2909.132.3.354">Spaced practice: Cepeda and colleagues, 2006 <PixelArrow direction="up-right" className="landing-link-arrow" /></a></div>
         </article>
         <article>
           <h3>Try before you’re certain.</h3>
           <div><p>Attempting a question can give you something to look for in an explanation. Pretesting experiments found that even unsuccessful attempts before study can improve subsequent learning. Newton includes prediction questions alongside its lessons.</p>
-            <a href="https://pubmed.ncbi.nlm.nih.gov/19751074/">Pretesting: Richland and colleagues, 2009 <span aria-hidden="true">↗</span></a></div>
+            <a href="https://pubmed.ncbi.nlm.nih.gov/19751074/">Pretesting: Richland and colleagues, 2009 <PixelArrow direction="up-right" className="landing-link-arrow" /></a></div>
         </article>
       </div>
       <p className="landing-research-note">Newton is designed around research on learning. These studies inform the method; they do not measure outcomes from Newton itself.</p>
@@ -62,7 +64,7 @@ export function LandingStory() {
     </section>
     <section className="landing-invitation landing-section" aria-labelledby="invitation-title">
       <div><h2 id="invitation-title">What have you been wondering about?</h2><p>Give that question a little time and a path to follow.</p></div>
-      <a className="button-primary landing-start-link" href="#start-learning">Start learning <span aria-hidden="true">↑</span></a>
+      <a className="button-primary landing-start-link" href="#start-learning">Start learning <PixelArrow direction="up" /></a>
     </section>
   </div>;
 }

@@ -43,7 +43,13 @@ test("crawls page families and checks the shared visual system", async ({ page }
       const heading = document.querySelector("main h1, h1");
       const footer = document.querySelector("body > .site-footer")!;
       const button = document.querySelector("main .button-primary");
+      const probe = document.createElement("span");
+      probe.style.backgroundColor = "var(--color-action-face)";
+      document.body.append(probe);
+      const primaryFill = getComputedStyle(probe).backgroundColor;
+      probe.remove();
       return {
+        primaryFill,
         background: getComputedStyle(document.body).backgroundColor,
         bodyFont: getComputedStyle(document.body).fontFamily,
         headingFont: heading ? getComputedStyle(heading).fontFamily : null,
@@ -93,7 +99,7 @@ test("crawls page families and checks the shared visual system", async ({ page }
             expect(button.corners, action).toBe("none");
             expect(button.edge, action).toBe("none");
           } else {
-            expect(button.fill, action).toBe(button.tier === "primary" ? "rgb(214, 82, 9)" : "rgb(247, 243, 232)");
+            expect(button.fill, action).toBe(button.tier === "primary" ? styles.primaryFill : "rgb(247, 243, 232)");
             expect(button.corners, action).toContain("polygon(");
             expect(button.edge, action).toBe(`matrix(1, 0, 0, 1, 0, ${button.tier === "primary" ? 5 : 0})`);
           }

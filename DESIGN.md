@@ -29,8 +29,11 @@ All pages share the same warm parchment background (`#F7F3E8`), including authen
 | Primary text | oklch(0.23 0.009 145) | Redesigned page text |
 | Secondary text | oklch(0.47 0.012 86) | Supporting copy and metadata |
 | Rule | oklch(0.72 0.018 88 / 45%) | Fine separators and panel outlines |
-| Primary action | oklch(0.62 0.19 42) | Orange buttons and progress |
-| Action hover | oklch(0.54 0.16 42) | Hover on redesigned primary actions |
+| Primary action | --color-action-face: oklch(0.54978869 0.16613647 41.08175712) | Contrast-safe orange button faces |
+| Progress | --color-orange: oklch(0.62 0.19 42) | Progress and emphasis |
+| Action hover | --color-action-hover: oklch(0.50497197 0.15356713 40.69605085) | Primary action hover |
+| Focus | --focus-ring: oklch(0.49615353 0.08004661 128.85323530) | Shared keyboard focus and focused field borders |
+| Control border | --control-border: oklch(0.58502306 0.03003507 95.55094666) | Field boundaries with at least 3:1 contrast on parchment |
 | Mastered | Muted green | Completion labels and checks, paired with text |
 
 Define shared backgrounds in app/globals.css. The aliases --paper, --surface, and --paper-deep inherit those tokens. Page styles may define their foreground and action tokens, but should inherit shared page backgrounds.
@@ -219,3 +222,9 @@ Before editing Next.js code, read the relevant bundled guide in node_modules/nex
 For UI changes, verify relevant existing component and browser tests. Inspect representative desktop and mobile renders. Check long titles, empty and failed states, keyboard focus, and image proportions when affected. Use the production build to verify font, CSS, and route integration.
 
 The route crawl in e2e/style-uniformity.spec.ts checks shared styles at 1440px, 390px, and 320px. It records computed styles in test-results/style-audit.json and screenshots in test-results/style-audit. Run it when changing shared typography, colors, or page chrome.
+
+## Login audit follow-up
+
+Primary buttons use the contrast-safe action-face token with cream text. Keep progress orange separate from the darker button face. Fields and focus treatments consume the shared control-border and focus-ring tokens. The login button uses flexible text with a decorative pixel SVG arrow; hide primary-action arrows on narrow screens so enlarged text retains room. Research and signup arrows are SVGs rather than font glyphs. The orchard image declares its 192px phone width before its tablet/desktop sizes.
+
+Login requests have a 30-second client deadline, following the shorter server email-delivery limit. Preserve entered values on timeout and allow retry. Only explicit invalid-input/code responses set aria-invalid; service and network errors remain associated with their field through error descriptions without marking a valid value invalid. Abort outstanding requests on unmount.
