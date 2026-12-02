@@ -14,7 +14,8 @@ function createAuth() {
     appName: "Newton",
     database: drizzleAdapter(db, { provider: "sqlite", schema }),
     emailAndPassword: { enabled: false },
-    session: { expiresIn: 7 * 24 * 60 * 60, disableSessionRefresh: true, cookieCache: { enabled: false } },
+    // Keep the database session and persistent browser cookie valid for one year.
+    session: { expiresIn: 365 * 24 * 60 * 60, disableSessionRefresh: true, cookieCache: { enabled: false } },
     // The public handler applies atomic persistent limits to every exposed auth operation.
     rateLimit: { enabled: false },
     logger: { disabled: true },

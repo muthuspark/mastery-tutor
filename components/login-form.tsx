@@ -96,8 +96,7 @@ export function LoginForm() {
       <label className="ui mt-6 block text-sm font-bold" htmlFor="login-code">Login code</label>
       <input ref={codeRef} id="login-code" className="field mt-2 login-code" type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required value={code} onChange={(event) => { setCode(event.target.value.replace(/\D/g, "")); setError(null); }} disabled={busy} aria-invalid={error?.invalid || undefined} aria-describedby={error ? "code-help login-error" : "code-help"} />
     </> : <>
-      <label className="ui login-email-label" htmlFor="login-email"><svg aria-hidden="true" viewBox="0 0 24 18" width="26" height="20" fill="none" shapeRendering="crispEdges"><path d="M1 1h22v16H1z" stroke="currentColor"/><path fill="currentColor" d="M2 2h2v2H2zm2 2h3v2H4zm3 2h3v2H7zm3 2h4v2h-4zm4-2h3v2h-3zm3-2h3v2h-3zm3-2h2v2h-2zM2 14h2v2H2zm2-2h3v2H4zm3-2h2v2H7zm13 4h2v2h-2zm-3-2h3v2h-3zm-2-2h2v2h-2z"/></svg>Email address</label>
-      <input ref={emailRef} id="login-email" className="field mt-2" type="email" autoComplete="email" placeholder="you@example.com" required maxLength={254} value={email} onChange={(event) => { setEmail(event.target.value); setError(null); }} disabled={busy} aria-invalid={error?.invalid || undefined} aria-describedby={error ? "login-error" : undefined} />
+      <input ref={emailRef} id="login-email" aria-label="Email address" className="field" type="email" autoComplete="email" placeholder="you@example.com" required maxLength={254} value={email} onChange={(event) => { setEmail(event.target.value); setError(null); }} disabled={busy} aria-invalid={error?.invalid || undefined} aria-describedby={error ? "login-error" : undefined} />
     </>}
     {error ? <p id="login-error" role="alert" className="ui mt-4 text-sm text-[var(--accent-dark)]">{error.message}</p> : null}
     <button type="submit" className="button-primary mt-4 w-full" disabled={busy || (!sent && cooldown > 0)}>

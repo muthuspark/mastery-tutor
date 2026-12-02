@@ -45,7 +45,7 @@
   letter-spacing: -0.02em;
   text-wrap: initial;
 }
-.login-welcome h1 span { display: block; }
+.login-audience { margin: 0 0 .75rem; color: var(--muted); font-size: 1rem; line-height: 1.5; }
 .login-tagline { margin-top: 1.25rem; max-width: 46ch; font-size: 1.25rem; line-height: 1.5; }
 .login-start-title { margin: 1.75rem 0 0; font-size: 1.125rem; font-weight: 600; }
 .login-start-help { margin-top: .25rem; font-size: 1rem; color: var(--muted); }
@@ -58,7 +58,6 @@
 }
 .login-description { font-size: 1.125rem; line-height: 1.5; }
 .login-page .login-form label { display: flex; align-items: center; gap: 1rem; margin-top: 0; font-size: 1.125rem; font-weight: 400; }
-.login-email-label svg { color: var(--muted); flex-shrink: 0; }
 .login-page .field {
   min-height: 3.25rem;
   padding: 0.625rem 1.25rem;

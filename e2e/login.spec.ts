@@ -50,8 +50,8 @@ test("login controls meet contrast thresholds and avoid excess mobile image and 
 
 test("landing explains independent learning with an illustrative example and research sources", async ({ page }) => {
   await page.goto("/login");
-  await expect(page).toHaveTitle("Newton | Follow your curiosity");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Follow your curiosity");
+  await expect(page).toHaveTitle("Newton | Teach yourself something new");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Teach yourself something new.");
   await expect(page.locator(".login-tagline")).toContainText("structured course");
   const sample = page.getByRole("article", { name: "Where does a tree’s mass come from?" });
   await expect(sample).toBeVisible();
@@ -163,6 +163,37 @@ async function signIn(page: Page, email: string) {
   await page.getByLabel("Login code").press("Enter");
   await expect(page.getByLabel("What do you want to learn?")).toBeVisible();
 }
+test("login persists its cookie and database session for one year across browser sessions", async ({ browser }) => {
+  const email = "persistent-session@example.com";
+  const context = await browser.newContext({ storageState: { cookies: [], origins: [] } });
+  const yearSeconds = 365 * 24 * 60 * 60;
+  try {
+    const page = await context.newPage();
+    await signIn(page, email);
+    const state = await context.storageState();
+    const cookie = state.cookies.find(cookie => cookie.name.endsWith(".session_token"));
+    expect(cookie).toBeDefined();
+    expect(cookie!.httpOnly).toBe(true);
+    expect(cookie!.expires - Date.now() / 1000).toBeGreaterThan(yearSeconds - 60);
+    expect(cookie!.expires - Date.now() / 1000).toBeLessThanOrEqual(yearSeconds);
+    const sqlite = new Database("data/login-e2e.db");
+    try {
+      const session = sqlite.prepare('SELECT session.expires_at FROM session JOIN user ON user.id = session.user_id WHERE user.email = ?').get(email) as { expires_at: number };
+      expect(session.expires_at - Date.now()).toBeGreaterThan((yearSeconds - 60) * 1000);
+      expect(session.expires_at - Date.now()).toBeLessThanOrEqual(yearSeconds * 1000);
+    } finally { sqlite.close(); }
+    await context.close();
+    const reopened = await browser.newContext({ storageState: state });
+    try {
+      const restoredPage = await reopened.newPage();
+      await restoredPage.goto("/");
+      await expect(restoredPage.getByRole("heading", { name: "Your learning workspace" })).toBeVisible();
+      const response = await restoredPage.request.get("/api/auth/get-session");
+      expect((await response.json()).user.email).toBe(email);
+    } finally { await reopened.close(); }
+  } finally { await context.close(); }
+});
+
 function seedCourse(email: string, key: string) {
   const sqlite = new Database("data/login-e2e.db");
   try {
