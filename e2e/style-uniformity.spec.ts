@@ -85,11 +85,11 @@ test("crawls page families and checks the shared visual system", async ({ page }
       }
       referenceHeader ??= styles.header;
       if (!process.env.STYLE_AUDIT_BASELINE) {
-        expect(styles.background, name).toBe("rgb(247, 243, 232)");
+        expect(styles.background, name).toBe("rgb(240, 238, 230)");
         expect(styles.bodyFont, name).toContain("EB Garamond");
         expect(styles.headingFont, name).toContain("EB Garamond");
         expect(styles.header, name).toEqual(referenceHeader);
-        expect(styles.footerBackground, name).toBe("rgba(0, 0, 0, 0)");
+        expect(styles.footerBackground, name).toBe("rgb(20, 20, 19)");
         expect(styles.overflow, name).toBe(false);
         for (const button of styles.buttonSkins) {
           const action = `${name}: ${button.label}`;
@@ -99,12 +99,12 @@ test("crawls page families and checks the shared visual system", async ({ page }
             expect(button.corners, action).toBe("none");
             expect(button.edge, action).toBe("none");
           } else {
-            expect(button.fill, action).toBe(button.tier === "primary" ? styles.primaryFill : "rgb(247, 243, 232)");
-            expect(button.corners, action).toContain("polygon(");
-            expect(button.edge, action).toBe(`matrix(1, 0, 0, 1, 0, ${button.tier === "primary" ? 5 : 0})`);
+            expect(button.fill, action).toBe(button.tier === "primary" ? styles.primaryFill : "rgb(250, 249, 245)");
+            expect(button.corners, action).toBe("none");
+            expect(button.edge, action).toBe("none");
           }
         }
-        if (styles.buttonRadius !== null) expect(styles.buttonRadius, name).toBe("0px");
+        if (styles.buttonRadius !== null) expect(styles.buttonRadius, name).toBe("0px 0px 8px 8px");
       }
       if (name === "quiz") {
         await page.getByRole("radio").first().check();
@@ -133,7 +133,7 @@ test("login shares EB Garamond display typography within the parchment visual sy
   for (const width of [1440, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
     const styles = await page.evaluate(() => ({ background: getComputedStyle(document.body).backgroundColor, font: getComputedStyle(document.querySelector("h1")!).fontFamily, bodyFont: getComputedStyle(document.body).fontFamily, overflow: document.documentElement.scrollWidth > innerWidth }));
-    expect(styles.background).toBe("rgb(247, 243, 232)");
+    expect(styles.background).toBe("rgb(240, 238, 230)");
     expect(styles.font).toContain("EB Garamond");
     expect(styles.bodyFont).toContain("EB Garamond");
     expect(styles.overflow).toBe(false);

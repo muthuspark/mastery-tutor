@@ -1,14 +1,14 @@
 .studies-page { padding-block: 1.75rem 1.5rem; }
 .studies-intro { margin-bottom: 1.5rem; }
-.studies-intro h1 { font: 700 2.5rem/1.2 var(--display); letter-spacing: -0.04em; }
+.studies-intro h1 { font: 400 3.8125rem/1.1 var(--display); letter-spacing: -0.04em; }
 .studies-intro > p { margin-top: 0.5rem; color: var(--muted); font-size: 1.0625rem; line-height: 1.6; }
 .studies-page .learning-workspace { grid-template-columns: minmax(0, 1.9fr) minmax(17rem, 1fr); gap: 1.75rem 2rem; }
-.studies-page .featured-study { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1.5rem; min-height: 0; padding: 1.25rem 0; border: 0; border-block: 1px solid var(--line); border-radius: 0; background: transparent; }
+.studies-page .featured-study { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1.5rem; min-height: 0; padding: 1.5rem 2rem; border: 0; border-radius: var(--radius-panel); background: var(--surface); }
 .studies-page .featured-study-content { max-width: none; }
 .studies-page .featured-study h2 { margin-bottom: 0.5rem; font: 600 1.75rem/1.25 var(--display); letter-spacing: -0.045em; }
 .studies-page .featured-study-progress { gap: 1rem; margin-top: 0.875rem; }
 .studies-page .featured-study-progress > span { font-size: 0.875rem; }
-.studies-page .resume-skeleton { min-height: 10.5rem; border-radius: 0; }
+.studies-page .resume-skeleton { min-height: 10.5rem; border-radius: var(--radius-panel); }
 .studies-page .studies-section { min-width: 0; padding: 0; border: 0; border-radius: 0; }
 .studies-page .studies-list { margin-top: 0; }
 .studies-page .study-progress { position: relative; height: 0.625rem; overflow: hidden; border-radius: 0; background: var(--line); }
@@ -21,19 +21,16 @@
 .studies-page .study-meta { font-size: 0.75rem; line-height: 1.5; }
 .studies-page .study-action { font-size: 0.8125rem; }
 .studies-page .study-percent { margin-left: auto; font-size: 0.75rem; }
-.studies-page .course-creation { min-width: 0; padding: 0 0 0 2rem; border: 0; border-left: 1px solid var(--line); border-radius: 0; }
+.studies-page .course-creation { min-width: 0; padding: 1.5rem; border: 0; border-radius: var(--radius-panel); background: var(--surface); }
 .studies-page .course-creation h2 { margin-bottom: 1.5rem; font: 600 1.375rem/1.4 var(--display); letter-spacing: -0.04em; }
 .studies-page .course-creation-intro { margin-bottom: 0.5rem; font-size: 1rem; line-height: 1.6; }
 .studies-page .course-profile-hint { margin-bottom: 1.5rem; color: var(--muted); font-size: 0.9375rem; line-height: 1.6; }
 .studies-page .course-profile-hint a { color: var(--ink); text-decoration: underline; text-underline-offset: 0.2em; }
 .studies-page .course-topic-label { margin-bottom: 0.875rem; font-size: 0.9375rem; }
-.studies-page .new-course-form textarea { min-height: 7.5rem; padding: 1rem; border-color: oklch(0.65 0.022 90); border-radius: 0; font-size: 0.9375rem; line-height: 1.6; }
+.studies-page .new-course-form textarea { min-height: 7.5rem; padding: 1rem; border-color: var(--control-border); border-radius: var(--radius-control); font-size: 0.9375rem; line-height: 1.6; }
 .studies-page .course-form-actions { margin-top: 1.125rem; }
 
 @media (min-width: 1024px) {
-  .studies-page .course-creation { border-left-color: var(--layout-guide); }
-  .studies-page .learning-workspace--empty .course-creation { padding-left: 0; border-left: 0; }
-  .studies-page .learning-workspace--empty .studies-section { padding-left: 2rem; border-left: 1px solid var(--layout-guide); }
   .studies-page .studies-list .study-link { display: grid; grid-template-columns: minmax(0, 1fr) minmax(4rem, 0.55fr) 3.5ch 5rem; align-items: center; gap: 0.125rem 0.875rem; }
   .studies-page .study-topic { grid-column: 1; grid-row: 1; font-size: 1rem; }
   .studies-page .study-link:has(.study-percent) .study-topic { grid-row: 1 / 3; }
@@ -64,7 +61,7 @@
 }
 @media (max-width: 1023px) {
   .studies-page .learning-workspace { grid-template-columns: minmax(0, 1fr); }
-  .studies-page .course-creation { padding: 1.5rem 0 0; border-left: 0; border-top: 1px solid var(--line); }
+  .studies-page .course-creation { padding: 1.5rem; }
   .studies-page .study-heading { grid-template-columns: minmax(0, 1fr) auto; }
   .studies-page .study-meta { display: flex; }
   .studies-page .study-progress { margin-top: 0.625rem; }
@@ -76,7 +73,7 @@
   .studies-intro { margin-bottom: 1.5rem; }
   .studies-intro h1 { font-size: 1.875rem; }
   .studies-intro > p { font-size: 0.9375rem; }
-  .studies-page .featured-study { grid-template-columns: minmax(0, 1fr); gap: 1rem; padding: 1.25rem 0; }
+  .studies-page .featured-study { grid-template-columns: minmax(0, 1fr); gap: 1rem; padding: 1.5rem; }
   .studies-page .featured-study-content { grid-column: 1 / -1; }
   .studies-page .featured-study h2 { font-size: 1.5rem; }
   .studies-page .featured-study > .button-primary { justify-self: stretch; white-space: normal; }

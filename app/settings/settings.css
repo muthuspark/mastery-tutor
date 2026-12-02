@@ -1,17 +1,17 @@
-.settings-page { --container-max: var(--layout-max-wide); --settings-title-size: 2.25rem; padding-block: 1.5rem 3rem; }
+.settings-page { --container-max: var(--layout-max-wide); --settings-title-size: 3.8125rem; padding-block: 1.5rem 3rem; }
 .settings-content { width: 100%; max-width: 56rem; }
-.settings-page .settings-intro { display: flex; align-items: center; justify-content: space-between; gap: 2rem; margin-block: 0 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--line); }
+.settings-page .settings-intro { display: flex; align-items: center; justify-content: space-between; gap: 2rem; margin-block: 0 2rem; padding-bottom: 1.5rem; border-bottom: 0; }
 .settings-page .settings-intro h1 { font: 600 var(--settings-title-size)/1.2 var(--display); letter-spacing: -0.04em; }
 .settings-intro > div { min-width: 0; }
 .settings-intro p { margin-top: 0.75rem; color: var(--muted); font-size: 0.9375rem; line-height: 1.7; }
 .settings-art { display: block; flex: 0 0 auto; width: 10rem; height: 6rem; object-fit: contain; image-rendering: pixelated; }
-.settings-page .profile-form { margin-top: 0; padding: 0; border: 0; border-radius: 0; }
+.settings-page .profile-form { margin-top: 0; padding: 0; border: 0; border-radius: 0; background: transparent; }
 .settings-page .profile-form > label { font-size: 1.0625rem; font-weight: 600; }
 .settings-page .profile-form > p:not(.ui) { max-width: 70ch; font-size: 0.9375rem; line-height: 1.8; }
-.settings-page .field { border-color: oklch(0.65 0.022 90); border-radius: 0; background: var(--paper); font-size: 1rem; line-height: 1.8; }
+.settings-page .field { border-color: var(--control-border); border-radius: var(--radius-control); background: var(--surface); font-size: 1rem; line-height: 1.8; }
 .settings-page textarea { min-height: 13rem; }
 .settings-page #profile-count { margin-top: 0.625rem; font-size: 0.75rem; font-variant-numeric: tabular-nums; }
-.settings-page #profile-effect { margin-top: 1.5rem; padding: 1rem 1.25rem; border: 1px solid var(--line); background: var(--paper-deep); font-size: 0.8125rem; line-height: 1.8; }
+.settings-page #profile-effect { margin-top: 1.5rem; padding: 1rem 1.25rem; border: 0; border-radius: var(--radius-panel); background: var(--surface); font-size: 0.8125rem; line-height: 1.8; }
 .settings-page .invitation-section { margin-top: 3rem; padding-top: 2rem; }
 .settings-page .invitation-section h2 { font: 600 1.375rem/1.4 var(--display); letter-spacing: -0.03em; }
 .settings-page .invitation-section > p { max-width: 68ch; font-size: 0.9375rem; line-height: 1.8; }

@@ -1,230 +1,365 @@
 # Newton design system
 
-Version: 2026-11-02
+> scientific field journal on warm parchment — quiet ivory surfaces, editorial serif headlines, and a single clay accent that only appears when you must act
 
-Status: approved direction, implemented across the landing page, studies, course index, chapter reader, and profile settings.
+**Theme:** light
 
-This document replaces the previous Nexus template reference. Use it as the source of truth for new interface work. Product behavior and learning requirements remain in PRODUCT.md and loop-prd.md.
+Source measurements are normalized; roles and recommendations are interpreted. HTML examples are reconstructions, not source components.
 
-## Direction
+Anthropic's interface reads like a curated research publication on warm parchment paper. Ivory and oat neutrals replace the typical cool-gray tech palette, giving every surface a paper-like quality that pairs with EB Garamond for both body and display text. A single clay-toned accent surfaces only at moments of action; everything else stays quiet and editorial. Components are flat — hairline borders and selective bottom-corner radii replace shadows as the elevation language, EB Garamond handles both UI chrome and editorial text.
 
-Newton is a quiet place to keep learning. The interface combines a warm parchment canvas, EB Garamond typography, orange actions, and small pixel-art illustrations. It should feel thoughtful and approachable while giving reading, practice, and saved progress priority.
+## Tokens — Colors
 
-Use pixel art as a recognizable brand detail. Keep the working interface clear: readable type, familiar fields, explicit actions, and restrained separators.
+| Name | Value | Token | Role |
+|------|-------|-------|------|
+| Slate Dark | `#141413` | `--color-slate-dark` | Primary text, headings, footer background, hairline borders — near-black with a hint of warmth, never pure black |
+| Ivory Medium | `#f0eee6` | `--color-ivory-medium` | Page canvas and large surface fills — the parchment background that sets the entire warm tone |
+| Ivory Light | `#faf9f5` | `--color-ivory-light` | Card surfaces, elevated panels, skip-link buttons — one step brighter than canvas for subtle layering without shadows |
+| Cloud Medium | `#b0aea5` | `--color-cloud-medium` | Muted helper text, inactive nav items, secondary labels — the neutral that recedes without disappearing |
+| Cloud Dark | `#87867f` | `--color-cloud-dark` | Outlined button borders, mid-contrast dividers |
+| Stone | `#cccbc8` | `--color-stone` | Hairline borders and dividers between sections — visible but never assertive |
+| Slate Medium | `#3d3d3a` | `--color-slate-medium` | Dark-on-dark borders inside the footer |
+| Oat Warm | `#e3dacc` | `--color-oat-warm` | Secondary warm surface for grouped panels and feature containers — a deeper paper tone for variety |
+| Manilla | `#f5e3c7` | `--color-manilla` | Featured hero card background — vintage paper tone that signals editorial importance without color shouting |
+| Clay | `#d97757` | `--color-clay` | Filled CTA buttons (e.g. cookie consent accept) — the single chromatic accent in the system, a terracotta warmth that belongs to the earth-tone family rather than typical UI blue |
+| Clay Deep | `#c6613f` | `--color-clay-deep` | Hover/pressed state for Clay CTAs and the canonical accent token — deeper version of the primary accent |
 
-## Public entrance update
+## Tokens — Typography
 
-The landing page follows the approved parchment and pixel-art reference: `#F7F3E8` paper, `#20271E` ink, warm ivory invitation panel, muted olive rules and green field focus. The parchment background applies across all pages, including studies, profile settings, courses, chapters, quizzes, loading, and recovery screens. This direction supersedes the previous white-background and single-screen landing rules below.
+### EB Garamond — the only font family · `--font-eb-garamond`
 
-Use a stepped orange CTA with a dark orange lower edge, a pixel arrow, and a 3px pressed displacement. Keep field text in regular EB Garamond. Below the hero, show compact book, lantern, and sapling scenes with the learning copy. Stack these naturally on mobile and allow document scrolling. One butterfly flight runs briefly with long pauses; reduced motion keeps it still.
+Use self-hosted EB Garamond for all text: display headings, body copy, navigation, buttons, forms, footers, badges, captions, and code or technical snippets. Create hierarchy with size, weight, spacing, and italic styles within this family.
 
-## Color
+- **Weights:** 400 for body copy, 500 for labels, 600 for emphasis and subheadings, 700 for strong headings.
+- **Styles:** Regular and italic.
+- **Loading:** Serve local font files with `font-display: swap`.
+- **Fallback:** A generic `serif` fallback is allowed while the font loads; do not load or specify another named font family.
+- **Rule:** Do not introduce separate display, UI, or monospace families. All typography roles use EB Garamond.
 
-All pages share the same warm parchment background (`#F7F3E8`), including authentication, studies, courses, chapters, assessments, and settings. Secondary surfaces use a deeper warm parchment (`#EEE9DC`). Define these colors once in app/globals.css so route transitions retain the same canvas.
+### Type Scale
 
-| Role | Token or value | Use |
-| --- | --- | --- |
-| Page | --color-paper: #F7F3E8 | Page background and default surface |
-| Secondary surface | --color-paper-2: #EEE9DC | Progress panels, practice sections, active rows, supporting notes |
-| Primary text | oklch(0.23 0.009 145) | Redesigned page text |
-| Secondary text | oklch(0.47 0.012 86) | Supporting copy and metadata |
-| Rule | oklch(0.72 0.018 88 / 45%) | Fine separators and panel outlines |
-| Primary action | --color-action-face: oklch(0.54978869 0.16613647 41.08175712) | Contrast-safe orange button faces |
-| Progress | --color-orange: oklch(0.62 0.19 42) | Progress and emphasis |
-| Action hover | --color-action-hover: oklch(0.50497197 0.15356713 40.69605085) | Primary action hover |
-| Focus | --focus-ring: oklch(0.49615353 0.08004661 128.85323530) | Shared keyboard focus and focused field borders |
-| Control border | --control-border: oklch(0.58502306 0.03003507 95.55094666) | Field boundaries with at least 3:1 contrast on parchment |
-| Mastered | Muted green | Completion labels and checks, paired with text |
+| Role | Family | Weight | Size | Line Height | Letter Spacing | Token |
+|------|--------|--------|------|-------------|----------------|-------|
+| caption | EB Garamond | — | 12px | 1.4 | -0.24px | `--text-caption` |
+| body-sm | EB Garamond | — | 16px | 1 | -0.08px | `--text-body-sm` |
+| body | EB Garamond | — | 20px | 1.4 | 0px | `--text-body` |
+| subheading | EB Garamond | — | 24px | 1.3 | -0.05px | `--text-subheading` |
+| heading | EB Garamond | — | 61px | 1.1 | -0.12px | `--text-heading` |
+| display | EB Garamond | — | 68px | 1.1 | 0px | `--text-display` |
 
-Define shared backgrounds in app/globals.css. The aliases --paper, --surface, and --paper-deep inherit those tokens. Page styles may define their foreground and action tokens, but should inherit shared page backgrounds.
+## Tokens — Spacing & Shapes
 
-These foreground and action roles are shared globally, including quizzes, results, loading screens, recovery screens, and the not-found page. Route styles should not redefine the shared theme.
+**Base unit:** 4px
 
-Use orange selectively for the next action, progress, and active navigation details. Keep errors, selection, and completion understandable without color alone.
+**Density:** compact
 
-## Typography
+### Spacing Scale
 
-All pages use self-hosted EB Garamond for display headings, body text, navigation, forms, buttons, and metadata. Regular and italic variable fonts cover weights 400–800. Their font-face declarations live once in app/fonts/body.css, imported by app/globals.css so initial loads and client navigation use the same type system.
+| Name | Value | Token |
+|------|-------|-------|
+| 4 | 4px | `--spacing-4` |
+| 8 | 8px | `--spacing-8` |
+| 12 | 12px | `--spacing-12` |
+| 16 | 16px | `--spacing-16` |
+| 24 | 24px | `--spacing-24` |
+| 32 | 32px | `--spacing-32` |
+| 76 | 76px | `--spacing-76` |
+| 100 | 100px | `--spacing-100` |
 
-| Element | Font | Typical size | Weight |
-| --- | --- | --- | --- |
-| Page heading | EB Garamond | 36–40px desktop; 30px mobile | 600–700 |
-| Featured course title | EB Garamond | 28px desktop; 24px mobile | 600 |
-| Section heading | EB Garamond | 20–24px | 600 |
-| Course and chapter row title | EB Garamond | 16–18px | 600 |
-| Body and controls | EB Garamond | 16px | 400–600 |
-| Supporting copy | EB Garamond | 14–15px | 400 |
-| Metadata | EB Garamond | 12–13px | 400–500 |
+### Border Radius
 
-Use modest negative tracking on headings, typically -0.03em to -0.04em. Keep body tracking natural and body line-height between 1.6 and 1.85. Limit lesson prose to roughly 65–75 characters per line.
+| Element | Value |
+|---------|-------|
+| nav | 0px |
+| cards | 24px |
+| links | 0px |
+| badges | 0px |
+| buttons | 8px (bottom-only on filled variants), 12px (outlined) |
 
-The landing page also uses EB Garamond headings, inheriting the shared display token. Pixel artwork and the outlined logo remain brand details. Code uses a monospace font; mathematical notation retains KaTeX.
+### Layout
 
-Font files and their open-source licenses live in public/fonts. Serve fonts locally with font-display: swap.
-
-## Layout and spacing
-
-Use a 4px spacing unit, with 8px, 12px, 16px, 24px, and 32px as common steps. Group related text closely and use larger gaps between tasks.
-
-Shared headers and footers align with the page gutters. Use fine horizontal rules, open layouts, and flat lists. Prefer square corners and small stepped details over rounded cards.
-
-On screens at least 768px wide, faint 1px vertical column rules run the full page height, 16px outside the shared navigation and content shell. Use --layout-guide for these rules and the desktop studies column divider. Keep reading content free of interior decorative lines, and hide outer guides on smaller screens.
-
-Typical content widths:
-
-| Surface | Maximum width |
-| --- | --- |
-| Studies dashboard | 1240px |
-| Course index | 1240px, aligned with the shared navigation |
-| Chapter reader | 1240px overall, with a reading column up to 760px |
-| Profile settings | 1240px overall, left-aligned form up to 896px |
-
-Use flexible gutters on desktop and approximately 20px on small screens. Keep long titles and uninterrupted strings wrap-safe.
-
-The landing page inherits the same 1240px maximum shell width and shared gutters as authenticated pages, keeping the header and vertical guides aligned across routes.
-
-Shared page padding is 24px vertically on desktop and 20px on narrow screens. Individual compositions can add space within their content, and recovery screens should start from these shared defaults.
-
-### Landing page
-
-Use a compact header and footer, with Newton beneath the apple tree beside the product introduction and a single email-code form. The public entrance is a scrollable page for self-directed learners. Below the illustrated method strip, show a clearly labeled illustrative lesson interaction, the learning philosophy, source-linked research explanations, practical answers, and a final Start learning link to the existing form. Use open sections with horizontal rules, a single bordered lesson example, and readable text widths. Stack the story naturally on mobile; never force the full page into one viewport. Preserve form state when returning through the native signup anchor. Research informs the design, without claims of Newton-specific outcome validation.
-
-Frame the entrance with horizontal rules below the header and above the footer, joined to the outer column guides. In the two-column desktop layout, add a full-height rule centered in the gap between artwork and sign-in. Omit that interior vertical rule when the layout stacks or the artwork is hidden. Use --layout-guide throughout.
-
-On small or short screens, shrink or hide decorative art before reducing control usability. Code-entry and error states need room. Allow scrolling when zoom, a keyboard, or unusually long content makes it necessary; never clip authentication controls.
-
-### Studies dashboard
-
-Lead with the workspace heading and an open resume strip with top and bottom dividers, no side borders, no background fill, and no illustration. Place the study list beside the new-study form on desktop. Keep all saved studies reachable.
-
-At sufficiently large desktop sizes, the dashboard fits the viewport and long study lists scroll within their section. On mobile, stack the resume panel, studies, and creation form with normal page scrolling.
-
-Show real chapter counts and percentages. Preparing, failed, unstarted, and completed courses retain distinct, truthful actions. Use the same 12-segment progress treatment for the resume strip and saved studies. On phones, use 14px progress metadata and action labels, a full-width resume action, and a 12px gap between study titles and actions. Keep keyboard focus outlines inside saved-study rows so scrolling containers do not clip them.
-
-### Course index
-
-Use the approved Study console direction: a compact course title with progress and Export notes in the same desktop toolbar. Align the content with the shared navigation. Do not add illustrations or introductory labels.
-
-Align the course title directly with the shared navigation gutter. Omit page-level back arrows and back-navigation rows.
-
-Present chapters as one dense full-width directory with aligned chapter numbers, titles, statuses, and actions. Omit visible column headers; begin the list directly below the course toolbar. Use roughly 48px rows on desktop, allowing long titles to increase the row height. On small screens, place status below the title while keeping the chapter number and action visible. Keep the chapter sequence intact. Omit unlocking explanations and prerequisite lists.
-
-Use a narrow 48px chapter column, 20px desktop column gaps, and 8px outer cell padding. Keep Status and Action compact at the right, with Read and Retake distributed across the action column. Preserve the full navigation-aligned width rather than adding outer margins.
-
-Keep the course console parchment and charcoal with neutral separators. Completed progress segments and pixel checks are charcoal; locked chapters use a small pixel lock and readable muted text. Only the first open chapter receives an orange Continue action and a small orange position marker. Other open chapters remain accessible with a text continuation action. Mastered chapters keep separate quiet Read and Retake actions. Locked chapters remain non-navigable. Server-side prerequisite and access rules remain unchanged.
-
-Retaking requires the existing confirmation dialog and its explanation of what is reset. Visual updates must preserve saved progress, exports, and prerequisite rules.
-
-### Chapter reader
-
-Use a single left-aligned reading column within the navigation-aligned page shell, with text at most 760px wide and no chapter sidebar. Align metadata, title, and lesson body with the shared page gutter. Do not reserve an arrow gutter or render a back-navigation control. Use a compact 32px desktop title and 24px mobile title with quiet chapter and status metadata. Omit introductory taglines.
-
-Place practice scenarios and questions directly on parchment, without an outer panel. Separate the scenario and bold question through spacing and typography, using natural left-aligned wrapping. Show feedback as smaller supporting text with a fine separator below, without an enclosing box. Answers use radio buttons and thin row separators, with a thin charcoal outline on the selected answer. Reserve orange for the available primary submission action; disabled practice buttons use neutral surfaces and readable muted text.
-
-Keep practice, original explanations, additional explanation levels, and assessment controls in their existing order. Preserve generation, loading, recovery, and explanation-depth behavior.
-
-On screens below 768px, practice and lesson text use the full shell width with the shared page gutters. Keep answer text at 16px, touch targets at least 44px high, and the chapter quiz action full-width below the explanation controls.
-
-Use 24px between the chapter heading and practice, 4px between feedback label and feedback copy, 16px around the feedback separator and before answer choices, and 24px before the question. Leave 48px between the end of practice and the lesson. Keep the hint beside Continue when space allows, wrapping naturally on narrow screens.
-
-Lessons scroll naturally. Tables, equations, and diagrams may scroll within their own regions when necessary; they must not widen the whole page. Overflowing equations remain keyboard accessible.
-
-### Profile settings
-
-Use a clear heading, a small books illustration, and an open form layout. Align the settings title and form in the shared navigation-width shell without a back-arrow gutter. Keep the optional About me field, character count, personalization explanation, save feedback, and retry states visible.
-
-Owner-only invitations remain a separate section below the learner profile. Preserve the existing access rules. Do not expose technical provider configuration in learner flows.
+- **Page max-width:** 1280px
+- **Section gap:** 80-120px
+- **Card padding:** 24-32px
+- **Element gap:** 8px
 
 ## Components
 
-### Header and footer
+### Text Link Button
+**Role:** Primary inline link styled as a button — used for navigation and inline actions
 
-Use browser Back and Forward for history navigation. Omit page-level back controls on content, settings, assessment, preparation, and recovery screens. The persistent Newton logo links to studies even on direct entry. Preserve forward course/chapter links, quiz question navigation, and contextual result actions such as Review chapter and View course.
+Transparent background, #141413 text color, no border, 0px radius, padding 22px 12px. Underline appears on hover. No background fill at any state — this is text that happens to be clickable, not a container.
 
-Use the single newton-logo.svg image with a compact, all-lowercase Pixelify Sans Semibold “newton” wordmark and an orange pixel-art apple replacing the “o”. The wordmark is outlined for consistent rendering without loading a font. Preserve its aspect ratio and use the image alt text “Newton”. Authenticated navigation uses Settings and Sign out with matching 16px pixel icons. Sign out uses the tertiary button style; Settings remains a navigation link. Settings opens within the app, so omit an external-link arrow. Authentication shows Private beta.
+### Filled Ivory Button
+**Role:** Primary action button on light surfaces
 
-All authenticated routes share the same header geometry, gutters, logo size, and navigation type. Do not override the header or footer independently on a route. The landing page may adjust its composition for its longer public introduction.
+Background #faf9f5, text #141413, bottom-only border-radius 8px (top corners sharp), padding 12px 31px. The bottom-only radius is a signature choice — the button reads like a tab or card pulled from a stack, not a generic pill. No border, no shadow.
 
-Use a slim neutral footer with no divider. Center the single line “Read. Practice. Reflect.” in small muted text across pages.
+### Outlined Dark Button
+**Role:** Secondary action on dark backgrounds (cookie consent, modal footer)
 
-### Buttons
+Transparent background, #ffffff text, 1px border in #87867f, 12px radius, padding 8px 16px. Compact size, ghost treatment that lets the dark background show through.
 
-Use three explicit tiers, defined in app/buttons.css. Apply a tier class at each call site; never style every button as primary through a blanket element selector.
+### Clay Filled Button
+**Role:** The single chromatic CTA — used sparingly for the most consequential actions
 
-- Primary (`button-primary`): solid orange, warm ivory label, stepped corners, dark orange 5px lower edge, and a 3px press. Use for the next learning action, study creation, login, Save profile, and submitting answers. Default size is 44px high with 15px text and compact padding. Course-row Continue badges are 36px high inside a full-row link, with 5px reserved for their lower edge so they stay inside the row.
-- Secondary (`button-secondary`): parchment fill, a flat olive outline, stepped corners, and a 1px press. Use for Export notes, explanation adjustments, Previous question, Send invitation, resending codes, and dialog cancellation.
-- Tertiary (`button-tertiary`): quiet olive text, no permanent fill or shadow, underline on hover, and a subtle 1px press. Use for Sign out, Read, Retake, hints, Change email, leaving a review, and small inline recovery actions.
+Background #d97757, white text, 8px radius, padding matching Filled Ivory Button proportions. Reserved for moments where acceptance must be visually distinct from the rest of the editorial interface. Deepens to #c6613f on hover.
 
-Keep the shared pixel geometry on primary and secondary buttons. Keep labels in readable body type, preserve existing pixel icons and arrows, and reserve orange for the main task. Tiers express the action's role in its current context, not the HTML element used to render it. Navigation links can remain plain links.
+### Featured Hero Card
+**Role:** Large editorial card for announcements and story highlights
 
-Keep keyboard focus visible outside the stepped silhouette. Disabled and pending controls retain their tier, reduce opacity, and never depress. Reduced motion removes the press transition. Controls wrap long labels, fit their container, and have touch targets at least 44px high.
+Background #f5e3c7 (manilla), 24px border-radius, no shadow, no border. Generous internal padding (~48-64px) to accommodate large serif display text and editorial illustration. The warm paper tone separates it from ivory cards without using color.
 
-### Fields
+### Release Card
+**Role:** Compact card for latest releases grid
 
-Use parchment fields, thin neutral borders, readable 16px text, and visible labels. Placeholders provide examples rather than replacing labels.
+Background #faf9f5, 24px radius, 1px border in #cccbc8 or no border, padding ~24px. Title in EB Garamond 24px weight 600, body in EB Garamond 20px weight 400. Three-column grid layout.
 
-Keep help text, errors, character counts, and field associations intact. Preserve entered text after a failed request. Show success feedback close to the action.
+### Top Navigation Bar
+**Role:** Sticky site navigation
 
-### Progress
+Transparent or #f0eee6 background, logo left in EB Garamond 12px weight 700 all-caps letter-spaced, nav links right-aligned at 12px EB Garamond with #b0aea5 hover-to-#141413 transition. Dropdown indicators as chevrons. The 'Try Claude' button on the right uses Filled Ivory Button styling. No background blur, no shadow.
 
-Use segmented rectangular tracks with actual proportional fill. Filled segments use orange; the remaining track is neutral gray.
+### Footer
+**Role:** Dark closing section with link columns
 
-Pair progress with a textual summary. Use accessible progress semantics where already present. Decorative tracks that repeat an adjacent summary are hidden from assistive technology.
+Full-bleed #141413 background, #faf9f5 text, multi-column link grid with 8px link gaps. Section headings in EB Garamond 12px weight 600, link items in EB Garamond 12px at #b0aea5. The dark footer is the only inversion in the system — a final grounded anchor after all the parchment above.
 
-### Lists and chapter states
+### Hero Heading Block
+**Role:** Asymmetric first-screen composition
 
-Use spacing, typography, and fine horizontal separators. Avoid wrapping every row in a card. Chapter numbers and completion checks use small square treatments.
+Two-column layout: left holds EB Garamond 61px weight 700 heading with inline underlined links mid-phrase; right holds supporting EB Garamond paragraph at 20px. Generous whitespace around the block. Headings use #141413, supporting text #141413 at reduced visual weight.
 
-Status labels and actions must distinguish available, mastered, locked, preparing, and failed content without relying on color alone.
+### Inline Underlined Link
+**Role:** Text link embedded in paragraphs and headings
 
-## Pixel artwork
+No background, text inherits parent color (#141413), 1px underline always visible (not just on hover) in #141413. The persistent underline is editorial — it matches print convention where links are typeset with underlines, not the UI convention of reveal-on-hover.
 
-Approved assets:
+### Badge / Inline Label
+**Role:** Small tag for categories and metadata
 
-- public/images/newton-under-apple-tree.webp: landing illustration. Do not use it on the course index.
-- public/images/studies-books.webp: supporting illustration for creation and settings.
-- public/images/pixel-apple.svg: compact brand mark.
-- public/images/learning-books.webp, learning-lantern.webp, learning-sapling.webp: detailed transparent pixel illustrations below the landing hero. Generation prompts are in public/images/learning-art.provenance.json.
+Transparent background, #141413 text, 0px radius, no padding above/below the text baseline. Effectively just bold or weighted text in flow — not a container. Used sparingly.
 
-Keep crisp pixel edges with image-rendering: pixelated. Preserve transparency and aspect ratio. Render raster assets through next/image with appropriate sizes. Preload prominent above-the-fold artwork; supporting illustrations can load normally.
+### Cookie Consent Bar
+**Role:** Bottom-pinned consent prompt
 
-Artwork supports the task. Keep it small on authenticated screens and hide it when space is constrained. Decorative images have empty alt text and are excluded from the accessibility tree. The landing illustration has a meaningful description.
+Dark band (#141413 background) or dark overlay containing body text and three action buttons: Filled Ivory Button (Accept), Outlined Dark Button (Customize, Reject). The contrast inversion makes consent legible against the parchment above.
 
-Generation prompts and provenance are stored beside generated artwork. Font licenses stay with the font files.
+### Skip Link
+**Role:** Accessibility utility for keyboard navigation
 
-## Accessibility and behavior
+Background #faf9f5, text #141413, small padding, visible only on focus. Positioned absolutely at the top edge.
 
-Preserve skip links, landmarks, heading hierarchy, field labels, keyboard operation, and visible focus. Dialogs contain focus, support cancellation when appropriate, and restore focus to their trigger.
+## Do's and Don'ts
 
-Support narrow screens, long course titles, enlarged text, and reduced motion. Scope CSS to its intended page so client navigation does not spread styles to unrelated screens.
+### Do
+- Use EB Garamond at 20px for body copy and 12-16px for UI chrome; use the same family for every text role.
+- Use #f0eee6 as the page canvas and #faf9f5 for cards; reach for #f5e3c7 only when a card needs to feel like a featured editorial spread.
+- Use the bottom-only 8px radius on filled buttons (Filled Ivory Button); this signature corner treatment replaces the generic pill.
+- Use #d97757 Clay exclusively for the most consequential single CTA on any given page; never apply it to multiple actions or decorative elements.
+- Keep underlines persistent on inline links — editorial print convention, not reveal-on-hover.
+- Reach for 24px radius on all card-level surfaces to maintain the paper-stacked feel.
+- Use EB Garamond at 61px weight 700 for declarative headings and 68px weight 400 for reflective display text.
 
-Do not change authentication, study ordering, chapter access, progress calculations, quiz behavior, profile ownership, or invitation permissions as part of visual work.
+### Don't
+- Don't introduce cool grays, blues, or any color outside the warm earth-tone family — the palette is ivory/oat/clay, period.
+- Don't use box-shadow for elevation — this system elevates through surface tone (#f0eee6 → #faf9f5 → #f5e3c7) and 1px borders only.
+- Don't use the Clay accent for decoration, icons, hover states, or non-CTA elements; reserve #d97757 for filled action buttons only.
+- Don't introduce additional font families for body text, UI chrome, headings, or technical content; use EB Garamond throughout.
+- Don't apply uniform border-radius to buttons; the bottom-only 8px is a signature, not a default that should be rounded everywhere.
+- Don't use bright white (#ffffff) as a surface — the system is ivory-tinted throughout (#faf9f5, #f0eee6, #f5e3c7); pure white would feel clinical and break the paper metaphor.
+- Don't add gradients, glows, or color washes to backgrounds; surfaces are flat solid fills only.
 
-Use short color transitions, typically 150–200ms. Do not add decorative motion to reading and assessment flows.
+## Surfaces
 
-## Avoid
+| Level | Name | Value | Purpose |
+|-------|------|-------|---------|
+| 0 | Canvas | `#f0eee6` | Page-level background — the parchment that everything sits on |
+| 1 | Card Surface | `#faf9f5` | Standard card and elevated panel — one tonal step above canvas |
+| 2 | Warm Feature Surface | `#f5e3c7` | Featured hero card and editorial highlights — manilla paper tone for visual emphasis |
+| 3 | Deep Warm Surface | `#e3dacc` | Secondary grouped panels and deeper warm containers |
+| 4 | Inversion Surface | `#141413` | Footer and dark utility bands — the only dark surface in the system |
 
-- Page-specific background colors that differ from the shared parchment canvas.
-- Pixel or monospace fonts throughout authenticated interfaces.
-- Large decorative illustrations in study and reading layouts.
-- Repetitive card grids, nested panels, gradients used as decoration, and glass effects.
-- Game scores, streaks, XP, or other unsupported product features.
-- Hidden or truncated saved studies.
-- Forced viewport clipping on reading, settings, or accessibility states.
-- Unsupported claims about learning effectiveness.
+## Elevation
 
-## Implementation and review
+- **Card:** `none — elevated through surface tone shift, not shadow`
+- **Button:** `none — identity through fill color and bottom-corner radius`
+- **Navigation:** `none — flat, relies on tonal difference from page canvas`
 
-Shared fonts, colors, controls, header, footer, and navigation live in app/globals.css. Route-specific composition styles live in app/login/login.css, app/studies.css, app/course/[id]/course-index.css, app/course/[id]/ch/[idx]/reader.css, and app/settings/settings.css. Keep those files focused on the layout and content needs of each page.
+## Imagery
 
-Before editing Next.js code, read the relevant bundled guide in node_modules/next/dist/docs as required by AGENTS.md.
+Imagery leans heavily into vintage scientific illustration: the hero feature card contains a dense botanical/zoological collage of butterflies and moths rendered in classic naturalist plate style, evoking 19th-century field guides. Illustrations are warm-toned to harmonize with the parchment background rather than pop against it. No photography, no product screenshots, no abstract gradients. Iconography is minimal — small chevrons for dropdowns and sparse line indicators, always in the same warm-neutral family as text. The visual density is low: large blocks of text and whitespace dominate, with imagery appearing only at hero-feature scale.
 
-For UI changes, verify relevant existing component and browser tests. Inspect representative desktop and mobile renders. Check long titles, empty and failed states, keyboard focus, and image proportions when affected. Use the production build to verify font, CSS, and route integration.
+## Agent Prompt Guide
 
-The route crawl in e2e/style-uniformity.spec.ts checks shared styles at 1440px, 390px, and 320px. It records computed styles in test-results/style-audit.json and screenshots in test-results/style-audit. Run it when changing shared typography, colors, or page chrome.
+## Quick Color Reference
+- text: #141413 (Slate Dark)
+- background: #f0eee6 (Ivory Medium)
+- card surface: #faf9f5 (Ivory Light)
+- border: #cccbc8 (Stone)
+- muted text: #b0aea5 (Cloud Medium)
+- primary action: #d97757 (filled action)
 
-## Login audit follow-up
+## Example Component Prompts
 
-Primary buttons use the contrast-safe action-face token with cream text. Keep progress orange separate from the darker button face. Fields and focus treatments consume the shared control-border and focus-ring tokens. The login button uses flexible text with a decorative pixel SVG arrow; hide primary-action arrows on narrow screens so enlarged text retains room. Research and signup arrows are SVGs rather than font glyphs. The orchard image declares its 192px phone width before its tablet/desktop sizes.
+1. **Hero section**: Canvas #f0eee6. Left column: headline at 61px EB Garamond weight 700, #141413, letter-spacing -0.12px. Inline links within the headline underlined persistently in #141413. Right column: supporting paragraph at 20px EB Garamond weight 400, #141413. Two-column layout, max-width 1280px centered, generous vertical padding (~120px top).
 
-Login requests have a 30-second client deadline, following the shorter server email-delivery limit. Preserve entered values on timeout and allow retry. Only explicit invalid-input/code responses set aria-invalid; service and network errors remain associated with their field through error descriptions without marking a valid value invalid. Abort outstanding requests on unmount.
+2. Create a Primary Action Button: #d97757 background, #141413 text, 9999px radius, compact pill padding. Use this filled treatment for the main CTA.
+
+3. **Three-column release grid**: Three cards on #f0eee6 canvas, each card #faf9f5 with 24px radius and 24px padding. Card title at 24px EB Garamond weight 600, #141413. Card body at 20px EB Garamond weight 400, #141413. Inline link at bottom: 'Model details →' in #141413 with persistent underline.
+
+
+5. **Dark footer**: Full-bleed #141413 background, #faf9f5 text, max-width 1280px content centered. Column headings at 12px EB Garamond weight 600, #faf9f5. Link items at 12px EB Garamond weight 400, #b0aea5 with 8px vertical gaps.
+
+## Similar Brands
+
+- **Arc Browser** — Same warm parchment neutrals and nature-inspired accent palette, editorial type treatment, and rejection of cold tech-blue UI conventions
+- **Stripe** — Editorial documentation aesthetic with a clear hierarchy between body text and UI, warm grays instead of cool blues, and section-based max-width reading layout
+- **Notion** — Type-driven minimal interface where typography carries hierarchy more than color or shadow, generous whitespace, restrained palette
+- **Linear** — Monochrome restraint and the discipline of using a single accent color only at decisive action moments
+- **Cursor** — Contemporary AI-product visual language with restrained typography and minimal decorative chrome
+
+## Quick Start
+
+### CSS Custom Properties
+
+```css
+:root {
+  /* Colors */
+  --color-slate-dark: #141413;
+  --color-ivory-medium: #f0eee6;
+  --color-ivory-light: #faf9f5;
+  --color-cloud-medium: #b0aea5;
+  --color-cloud-dark: #87867f;
+  --color-stone: #cccbc8;
+  --color-slate-medium: #3d3d3a;
+  --color-oat-warm: #e3dacc;
+  --color-manilla: #f5e3c7;
+  --color-clay: #d97757;
+  --color-clay-deep: #c6613f;
+
+  /* Typography — single font family */
+  --font-eb-garamond: 'EB Garamond', serif;
+
+  /* Typography — Scale */
+  --text-caption: 12px;
+  --leading-caption: 1.4;
+  --tracking-caption: -0.24px;
+  --text-body-sm: 16px;
+  --leading-body-sm: 1;
+  --tracking-body-sm: -0.08px;
+  --text-body: 20px;
+  --leading-body: 1.4;
+  --tracking-body: 0px;
+  --text-subheading: 24px;
+  --leading-subheading: 1.3;
+  --tracking-subheading: -0.05px;
+  --text-heading: 61px;
+  --leading-heading: 1.1;
+  --tracking-heading: -0.12px;
+  --text-display: 68px;
+  --leading-display: 1.1;
+  --tracking-display: 0px;
+
+  /* Typography — Weights */
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* Spacing */
+  --spacing-unit: 4px;
+  --spacing-4: 4px;
+  --spacing-8: 8px;
+  --spacing-12: 12px;
+  --spacing-16: 16px;
+  --spacing-24: 24px;
+  --spacing-32: 32px;
+  --spacing-76: 76px;
+  --spacing-100: 100px;
+
+  /* Layout */
+  --page-max-width: 1280px;
+  --section-gap: 80-120px;
+  --card-padding: 24-32px;
+  --element-gap: 8px;
+
+  /* Border Radius */
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 24px;
+
+  /* Named Radii */
+  --radius-nav: 0px;
+  --radius-cards: 24px;
+  --radius-links: 0px;
+  --radius-badges: 0px;
+  --radius-buttons: 8px (bottom-only on filled variants), 12px (outlined);
+
+  /* Surfaces */
+  --surface-canvas: #f0eee6;
+  --surface-card-surface: #faf9f5;
+  --surface-warm-feature-surface: #f5e3c7;
+  --surface-deep-warm-surface: #e3dacc;
+  --surface-inversion-surface: #141413;
+}
+```
+
+### Tailwind v4
+
+```css
+@theme {
+  /* Colors */
+  --color-slate-dark: #141413;
+  --color-ivory-medium: #f0eee6;
+  --color-ivory-light: #faf9f5;
+  --color-cloud-medium: #b0aea5;
+  --color-cloud-dark: #87867f;
+  --color-stone: #cccbc8;
+  --color-slate-medium: #3d3d3a;
+  --color-oat-warm: #e3dacc;
+  --color-manilla: #f5e3c7;
+  --color-clay: #d97757;
+  --color-clay-deep: #c6613f;
+
+  /* Typography — single font family */
+  --font-eb-garamond: 'EB Garamond', serif;
+
+  /* Typography — Scale */
+  --text-caption: 12px;
+  --leading-caption: 1.4;
+  --tracking-caption: -0.24px;
+  --text-body-sm: 16px;
+  --leading-body-sm: 1;
+  --tracking-body-sm: -0.08px;
+  --text-body: 20px;
+  --leading-body: 1.4;
+  --tracking-body: 0px;
+  --text-subheading: 24px;
+  --leading-subheading: 1.3;
+  --tracking-subheading: -0.05px;
+  --text-heading: 61px;
+  --leading-heading: 1.1;
+  --tracking-heading: -0.12px;
+  --text-display: 68px;
+  --leading-display: 1.1;
+  --tracking-display: 0px;
+
+  /* Spacing */
+  --spacing-4: 4px;
+  --spacing-8: 8px;
+  --spacing-12: 12px;
+  --spacing-16: 16px;
+  --spacing-24: 24px;
+  --spacing-32: 32px;
+  --spacing-76: 76px;
+  --spacing-100: 100px;
+
+  /* Border Radius */
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 24px;
+}
+```

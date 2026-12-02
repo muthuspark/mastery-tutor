@@ -1,27 +1,15 @@
-/* An orchard on a quiet afternoon: warm paper, olive rules, orange apples. */
-body:has(.login-page) {
-  --surface: #faf7ef;
-  --ink: #20271e;
-  --muted: #646457;
-  --line: #979b73;
-  --layout-guide: #a4a87e;
-  background: var(--paper);
-  font-family: var(--sans);
-}
-body:has(.login-page)::before { display: none; }
-body:has(.login-page) .site-header { min-height: 4.25rem; padding-block: 0.75rem; }
+/* A quiet afternoon of learning: warm paper, open space, clay actions. */
 .login-page {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 0.96fr);
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
   align-items: center;
   column-gap: clamp(2rem, 4vw, 4rem);
   width: min(calc(100% - 2 * var(--layout-gutter)), var(--layout-max-wide));
   margin-inline: auto;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--layout-guide);
+  padding-top: 3rem;
   outline: none;
 }
-.login-illustration { position: relative; min-width: 0; max-width: 100%; }
+.login-illustration { position: relative; min-width: 0; max-width: 100%; padding: 1.5rem; border-radius: var(--radius-panel); }
 .login-illustration > img {
   display: block;
   width: 100%;
@@ -53,50 +41,36 @@ body:has(.login-page) .site-header { min-height: 4.25rem; padding-block: 0.75rem
 .login-welcome { min-width: 0; padding-block: 2rem; overflow-wrap: anywhere; }
 .login-welcome h1 {
   margin: 0;
-  font: 600 clamp(2.25rem, 3.5vw, 3.25rem)/1.12 var(--display);
-  letter-spacing: -0.035em;
+  font: 400 clamp(2.75rem, 4.25vw, 3.8125rem)/1.1 var(--display);
+  letter-spacing: -0.02em;
   text-wrap: initial;
 }
 .login-welcome h1 span { display: block; }
 .login-tagline { margin-top: 1.25rem; max-width: 46ch; font-size: 1.25rem; line-height: 1.5; }
 .login-start-title { margin: 1.75rem 0 0; font-size: 1.125rem; font-weight: 600; }
 .login-start-help { margin-top: .25rem; font-size: 1rem; color: var(--muted); }
-#start-learning { scroll-margin-top: 1.5rem; }
+#start-learning { scroll-margin-top: 7rem; }
 #start-learning:focus { outline: 2px solid var(--focus-ring); outline-offset: 8px; }
 .login-page .login-form {
-  position: relative;
-  isolation: isolate;
-  margin-top: 1rem;
-  max-width: none;
-  padding: 1.75rem;
+  margin-top: 1.25rem;
+  max-width: 28rem;
+  padding: 0;
 }
-/* Two stepped silhouettes form a continuous one-pixel invitation border. */
-.login-page .login-form::before,
-.login-page .login-form::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  clip-path: polygon(16px 0, calc(100% - 16px) 0, calc(100% - 16px) 8px, calc(100% - 8px) 8px, calc(100% - 8px) 16px, 100% 16px, 100% calc(100% - 16px), calc(100% - 8px) calc(100% - 16px), calc(100% - 8px) calc(100% - 8px), calc(100% - 16px) calc(100% - 8px), calc(100% - 16px) 100%, 16px 100%, 16px calc(100% - 8px), 8px calc(100% - 8px), 8px calc(100% - 16px), 0 calc(100% - 16px), 0 16px, 8px 16px, 8px 8px, 16px 8px);
-  background: #858b59;
-}
-.login-page .login-form::after { inset: 1px; background: var(--surface); }
 .login-description { font-size: 1.125rem; line-height: 1.5; }
 .login-page .login-form label { display: flex; align-items: center; gap: 1rem; margin-top: 0; font-size: 1.125rem; font-weight: 400; }
-.login-email-label svg { color: #667044; flex-shrink: 0; }
+.login-email-label svg { color: var(--muted); flex-shrink: 0; }
 .login-page .field {
   min-height: 3.25rem;
   padding: 0.625rem 1.25rem;
   border: 1px solid var(--control-border);
-  border-radius: 0;
-  background: var(--paper);
+  border-radius: var(--radius-control);
+  background: var(--surface);
   font: 400 1.125rem/1.5 var(--sans);
   box-shadow: none;
 }
-.login-page .field::placeholder { color: #737366; }
+.login-page .field::placeholder { color: var(--muted); }
 .login-page .field:focus { border-color: var(--focus-ring); outline: 2px solid var(--focus-ring); outline-offset: 3px; }
-.login-page .field[aria-invalid="true"] { border-color: #a44424; }
+.login-page .field[aria-invalid="true"] { border-color: var(--answer-incorrect); }
 .login-page .login-code { letter-spacing: 0.35em; font-size: 1.25rem; }
 .login-page .button-primary {
   display: flex;
@@ -113,14 +87,13 @@ body:has(.login-page) .site-header { min-height: 4.25rem; padding-block: 0.75rem
 
 .login-page [role="alert"] { margin-top: 1rem; font-size: 1rem; }
 .login-page:has(.login-code) .login-form label { margin-top: 1rem; }
-.learning-world { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--layout-guide); margin-top: 1.5rem; padding-block: 1.75rem 1rem; }
+.learning-world { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 3rem; padding-block: 2rem 3rem; }
 .learning-world > section { min-width: 0; overflow-wrap: anywhere; text-align: center; padding: 0 1.5rem; }
-.learning-world > section + section { border-left: 1px solid #c9ccac; }
 .learning-world .learning-world-art { width: 13rem; height: 7rem; object-fit: contain; image-rendering: pixelated; margin: 0 auto 0.75rem; }
 .learning-world h2 { font: 500 clamp(1.25rem, 1.7vw, 1.5rem)/1.2 var(--display); letter-spacing: -0.025em; }
 .learning-world p { margin: 0.75rem auto 0; font-size: 1.25rem; line-height: 1.3; color: var(--muted); }
 .landing-story { grid-column: 1 / -1; width: 100%; min-width: 0; font-size: 1.25rem; line-height: 1.6; overflow-wrap: anywhere; }
-.landing-section { border-top: 1px solid var(--layout-guide); padding-block: clamp(2.5rem, 5vw, 5rem); }
+.landing-section { padding-block: clamp(3rem, 6vw, 6rem); }
 .landing-story h2 { margin: 0; font: 500 clamp(1.75rem, 2.7vw, 2.75rem)/1.15 var(--display); letter-spacing: -.025em; }
 .landing-story h3 { margin: 0; font-size: 1.5rem; line-height: 1.25; font-weight: 600; }
 .landing-story p { margin: 1rem 0 0; max-width: 65ch; }
@@ -130,19 +103,19 @@ body:has(.login-page) .site-header { min-height: 4.25rem; padding-block: 0.75rem
 .landing-example { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 5rem); align-items: start; }
 .landing-story .landing-eyebrow { margin: 0 0 1rem; font-size: 1rem; color: var(--muted); }
 .landing-story .landing-example-note { margin-top: 1.5rem; font-size: 1rem; color: var(--muted); }
-.landing-sample { background: var(--surface); border: 1px solid var(--layout-guide); padding: clamp(1.25rem, 3vw, 2.5rem); }
+.landing-sample { border-radius: var(--radius-panel); background: var(--surface); padding: clamp(1.25rem, 3vw, 2.5rem); }
 .landing-story .landing-sample-label { margin: 0 0 .75rem; font-size: 1rem; color: var(--muted); }
 .landing-conversation { margin: 1.5rem 0 0; }
-.landing-conversation > div { padding-block: 1rem; border-top: 1px solid var(--layout-guide); }
+.landing-conversation > div { padding-block: .75rem; }
 .landing-conversation dt { font-size: 1rem; font-weight: 600; color: var(--muted); }
 .landing-conversation dd { margin: .375rem 0 0; }
 .landing-conversation .landing-feedback { padding-bottom: 0; }
-.landing-feedback dt { color: oklch(.36 .05 130); }
+.landing-feedback dt { color: var(--ink); }
 .landing-philosophy { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 5rem); }
 .landing-philosophy > div > p:first-child { margin-top: 0; }
 .landing-research > .landing-section-intro { max-width: 45rem; }
 .landing-research-list { margin-top: 2.5rem; }
-.landing-research-list article { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); gap: clamp(1rem, 5vw, 5rem); border-top: 1px solid var(--layout-guide); padding-block: 1.5rem; }
+.landing-research-list article { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); gap: clamp(1rem, 5vw, 5rem); padding-block: 2rem; }
 .landing-research-list article p { margin-top: 0; }
 .landing-research-list a { display: inline-block; margin-top: .75rem; font-size: 1rem; }
 .landing-story .landing-research-note { margin-top: 1rem; max-width: 75ch; font-size: 1rem; color: var(--muted); }
@@ -154,17 +127,14 @@ body:has(.login-page) .site-header { min-height: 4.25rem; padding-block: 0.75rem
 .landing-invitation { display: flex; align-items: center; justify-content: space-between; gap: 2rem; }
 .login-page .landing-start-link { display: inline-flex; gap: .75rem; align-items: center; justify-content: center; flex-shrink: 0; margin: 0; width: auto; min-height: 3.25rem; text-decoration: none; }
 .landing-start-link svg { flex-shrink: 0; }
-body:has(.login-page) .site-footer { background: transparent; }
 body:has(.login-page) .footer-books { display: none; }
-body:has(.login-page) .site-footer-content { min-height: 2.5rem; padding-block: 0.5rem; }
 
 @media (max-width: 900px) {
-  .login-page { grid-template-columns: minmax(0, 1fr); justify-items: center; padding-top: 1rem; }
+  .login-page { grid-template-columns: minmax(0, 1fr); justify-items: center; padding-top: 1.5rem; }
   .login-illustration { width: min(100%, 17rem); }
   .login-welcome { width: min(100%, 32rem); padding-block: 1rem; }
   .login-welcome h1 { font-size: clamp(1.85rem, 6.4vw, 3rem); }
   .login-tagline { font-size: 1.25rem; margin-top: 0.75rem; }
-  .login-page .login-form { margin-top: 1.25rem; padding: 1.5rem; }
   .learning-world { width: 100%; margin-top: 1rem; }
   .learning-world > section { padding-inline: 0.75rem; }
   .learning-world .learning-world-art { width: 11rem; max-width: 100%; height: 6rem; }
@@ -176,13 +146,11 @@ body:has(.login-page) .site-footer-content { min-height: 2.5rem; padding-block: 
   .login-page:has([role="alert"]) .login-illustration { width: 8rem; }
 }
 @media (max-width: 540px) {
-  .login-illustration { width: 12rem; }
-  .login-page .login-form { padding: 1.25rem; }
+  .login-illustration { width: 12rem; padding: .75rem; }
   .login-page .button-primary { padding-inline: 0.75rem; font-size: 1.125rem; }
   .login-submit-arrow, .landing-start-link svg { display: none; }
   .learning-world { grid-template-columns: 1fr; padding-block: 0.5rem; }
   .learning-world > section { display: grid; grid-template-columns: min(6rem, 22vw) minmax(0, 1fr); column-gap: min(1rem, 4vw); text-align: left; padding: 1.25rem 0; }
-  .learning-world > section + section { border-left: 0; border-top: 1px solid #c9ccac; }
   .learning-world .learning-world-art { grid-row: span 2; width: 100%; height: 4rem; margin: 0; align-self: center; }
   .learning-world h2 { font-size: 1.25rem; }
   .learning-world p { margin: 0.5rem 0 0; font-size: 1.125rem; }

@@ -13,7 +13,7 @@ test("profile settings saves learner context and keeps owner invitations usable"
   for (const width of [1440, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(255, 255, 255)");
+    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(240, 238, 230)");
     await expect(page.getByRole("heading", { name: "Profile settings" })).toBeVisible();
     if (width !== 320) await page.screenshot({ path: `test-results/settings-${width}.png`, fullPage: true });
   }
