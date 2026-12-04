@@ -25,3 +25,5 @@ data/login-e2e-state.json
 .xpo/events.lock
 .xpo/worktrees/
 output/
+
+data/analytics-e2e-outbox.jsonl

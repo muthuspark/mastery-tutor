@@ -17,6 +17,7 @@
     "ralph": "tsx scripts/ralph.ts",
     "test:e2e:ralph": "playwright test --config playwright.ralph.config.ts",
     "test:e2e:login": "playwright test --config playwright.login.config.ts",
+    "test:e2e:analytics": "playwright test --config playwright.analytics.config.ts",
     "profile:pages": "node scripts/profile-page-load.mjs",
     "test:performance": "node scripts/verify-page-load.mjs"
   },

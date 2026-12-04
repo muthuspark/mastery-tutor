@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-export function AccountControls() {
+export function AccountControls({ analytics = false }: { analytics?: boolean }) {
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -18,6 +18,7 @@ export function AccountControls() {
     } catch { setError("Could not sign out. Try again."); setBusy(false); }
   }
   return <nav aria-label="Main navigation" className="account-navigation">
+    {analytics ? <Link className="account-control" href="/analytics">Product analytics</Link> : null}
     <Link className="account-control" href="/settings" aria-label="Profile settings">
       <svg className="account-icon" viewBox="0 0 16 16" fill="currentColor" shapeRendering="crispEdges" aria-hidden="true"><path fillRule="evenodd" d="M6 0h4v2h2v2h2v2h2v4h-2v2h-2v2h-2v2H6v-2H4v-2H2v-2H0V6h2V4h2V2h2V0Zm0 5v1H5v4h1v1h4v-1h1V6h-1V5H6Z" /></svg>
       <span>Settings</span>

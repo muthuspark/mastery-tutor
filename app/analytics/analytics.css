@@ -1,0 +1,179 @@
+.analytics-page {
+  max-width: 1280px;
+  padding-block: 2.5rem 5rem;
+}
+.analytics-page h1 {
+  font-size: 2.75rem;
+  line-height: 1.15;
+  margin-block: 0.75rem;
+}
+.analytics-page h2 {
+  font-size: 1.75rem;
+  line-height: 1.2;
+  margin-bottom: 0.75rem;
+}
+.analytics-page h3 {
+  font-size: 1.3rem;
+  margin-block: 1.75rem 0.75rem;
+}
+.analytics-page p {
+  max-width: 75ch;
+  margin-bottom: 1rem;
+}
+.analytics-page a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.analytics-intro,
+.analytics-detail-heading {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+.analytics-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+.analytics-filters label {
+  display: grid;
+  gap: 0.4rem;
+}
+.analytics-filters select,
+.analytics-filters input {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  min-height: 2.75rem;
+  max-width: 100%;
+}
+.analytics-filters button {
+  min-height: 2.75rem;
+}
+.analytics-page section {
+  margin-top: 2.75rem;
+  min-width: 0;
+  scroll-margin-top: 5rem;
+}
+.analytics-note {
+  color: var(--muted);
+  font-size: 1rem;
+}
+.analytics-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem 2.5rem;
+  border-block: 1px solid var(--line);
+  padding-block: 1.25rem;
+}
+.analytics-summary dt {
+  color: var(--muted);
+  font-size: 1rem;
+}
+.analytics-summary dd {
+  margin: 0.25rem 0 0;
+  font-size: 2rem;
+  font-variant-numeric: tabular-nums;
+}
+.analytics-summary dd.analytics-date {
+  font-size: 1.125rem;
+}
+.analytics-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2.5rem;
+}
+.analytics-table-scroll {
+  overflow-x: auto;
+}
+.analytics-page table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.analytics-page th,
+.analytics-page td {
+  text-align: left;
+  padding: 0.7rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.analytics-page thead th {
+  color: var(--muted);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.analytics-page tbody th {
+  font-weight: 500;
+}
+.analytics-page td {
+  white-space: nowrap;
+}
+.analytics-page small {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+.analytics-trends {
+  max-height: 24rem;
+}
+.analytics-trends thead {
+  position: sticky;
+  top: 0;
+  background: var(--paper);
+}
+.analytics-trends td {
+  width: 35%;
+}
+.analytics-bar {
+  display: inline-block;
+  vertical-align: middle;
+  height: 0.5rem;
+  background: var(--muted);
+  margin-right: 0.5rem;
+  border-radius: 2px;
+}
+.analytics-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 1rem;
+}
+@media (max-width: 767px) {
+  .analytics-columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .analytics-intro {
+    flex-direction: column;
+  }
+  .analytics-page h1 {
+    font-size: 2.25rem;
+  }
+  .analytics-page th,
+  .analytics-page td {
+    padding: 0.6rem 0.5rem;
+  }
+  .analytics-summary {
+    gap: 1rem 1.5rem;
+  }
+}
+.analytics-skeleton {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+.analytics-skeleton > div {
+  height: 6rem;
+  background: var(--paper-deep);
+  border-radius: var(--radius-control);
+}
