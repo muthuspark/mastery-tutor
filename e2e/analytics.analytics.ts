@@ -27,7 +27,7 @@ test("analytics redirects signed-out visitors and denies the product owner", asy
   page,
 }) => {
   await page.goto("/analytics");
-  await expect(page).toHaveURL(/\/login$/);
+  await expect(page).toHaveURL(/\/$/);
   await signIn(page, "owner@example.com");
   await page.goto("/settings");
   await expect(

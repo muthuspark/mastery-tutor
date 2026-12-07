@@ -6,7 +6,7 @@ import { HeaderShell } from "./site-header-shell";
 export async function SiteHeader({ status }: { status?: string }) {
   const user = await currentUser();
   return (
-    <HeaderShell href={user ? "/" : "/login"}>
+    <HeaderShell href="/">
       {status ? <span className="site-header-status ui text-sm text-[var(--muted)]">{status}</span> : user ? <AccountControls analytics={canViewAnalytics(user.email)} /> : null}
     </HeaderShell>
   );

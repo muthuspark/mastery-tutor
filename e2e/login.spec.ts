@@ -50,7 +50,7 @@ test("login controls meet contrast thresholds and avoid excess mobile image and 
 
 test("landing explains independent learning with an illustrative example and research sources", async ({ page }) => {
   await page.goto("/login");
-  await expect(page).toHaveTitle("Newton | Teach yourself something new");
+  await expect(page).toHaveTitle("Newton: AI courses for self-directed learning");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Teach yourself something new.");
   await expect(page.locator(".login-tagline")).toContainText("structured course");
   const sample = page.getByRole("article", { name: "Where does a tree’s mass come from?" });
@@ -154,7 +154,7 @@ test("landing page keeps its learning sections and authentication controls reach
 });
 
 async function signIn(page: Page, email: string) {
-  await page.goto("/login"); await expect(page).toHaveURL(/\/login$/);
+  await page.goto("/login"); await expect(page).toHaveURL(/\/$/);
   await page.getByLabel("Email address").fill(email);
   await page.getByRole("button", { name: "Email me a code" }).click();
   await expect(page.getByLabel("Login code")).toBeVisible();
@@ -238,9 +238,9 @@ test("two learners sign in, study, keep private profiles, resume, and sign out a
   await owner.goto("/settings"); await expect(owner.getByLabel(/About me/)).toHaveValue("Experienced owner");
   await owner.reload(); await expect(owner.getByLabel(/About me/)).toHaveValue("Experienced owner");
   const anotherTab = await ownerContext.newPage(); await anotherTab.goto("/");
-  await owner.getByRole("button", { name: "Sign out", exact: true }).click(); await expect(owner).toHaveURL(/\/login$/); await expect(anotherTab).toHaveURL(/\/login$/);
+  await owner.getByRole("button", { name: "Sign out", exact: true }).click(); await expect(owner).toHaveURL(/\/$/); await expect(anotherTab).toHaveURL(/\/$/);
   expect((await ownerContext.request.get("/api/courses")).status()).toBe(401);
-  await owner.goBack(); await expect(owner).toHaveURL(/\/login$/); await expect(owner.getByText("Experienced owner")).toHaveCount(0);
+  await owner.goBack(); await expect(owner).toHaveURL(/\/$/); await expect(owner.getByText("Experienced owner")).toHaveCount(0);
   await signIn(owner, "switch@example.com");
   await expect(owner.getByText("owner study")).toHaveCount(0);
   await owner.goto("/settings"); await expect(owner.getByLabel(/About me/)).toHaveValue("");
@@ -342,14 +342,14 @@ for (const delay of [0, 400]) {
     await logo.focus();
     await expect(logo).toBeFocused();
     await logo.press("Enter");
-    await expect(page).toHaveURL(/\/login$/);
-    // Also exercise the original protected destination independently of the fixed href.
+    await expect(page).toHaveURL(/\/$/);
+    // Exercise the public root directly as well as the legacy alias.
     await page.goto("/");
-    await expect(page).toHaveURL(/\/login$/);
+    await expect(page).toHaveURL(/\/$/);
     await settleHeader(page);
     expect(samples.length).toBeGreaterThan(0);
     expect(samples.filter(sample => sample.settings || sample.signOut)).toEqual([]);
-    await expect(logo).toHaveAttribute("href", "/login");
+    await expect(logo).toHaveAttribute("href", "/");
     expect((await page.request.get("/api/courses")).status()).toBe(401);
     if (delayed) expect(delayed()).toBeGreaterThan(0);
   });
@@ -400,15 +400,15 @@ test("signed-in header keeps actions through logo navigation and becomes public 
     await page.unrouteAll({ behavior: "wait" });
   }
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
-  await expect(page).toHaveURL(/\/login$/);
+  await expect(page).toHaveURL(/\/$/);
   await settleHeader(page);
   const signedOutStart = samples.length;
   const logo = page.getByRole("link", { name: "Newton", exact: true });
-  await expect(logo).toHaveAttribute("href", "/login");
+  await expect(logo).toHaveAttribute("href", "/");
   await logo.click();
   await settleHeader(page);
   expect(samples.slice(signedOutStart).filter(sample => sample.settings || sample.signOut)).toEqual([]);
-  await expect(page).toHaveURL(/\/login$/);
+  await expect(page).toHaveURL(/\/$/);
 });
 
 test("neutral header fallback preserves public header geometry", async ({ page }) => {
@@ -479,5 +479,44 @@ test("login adapts across narrow, tablet, landscape, and enlarged-text contexts"
     await expect(email).toBeFocused();
     await expect(email).toHaveValue("learner.with.a.long.email.address@example.com");
     await expect(page.locator("#login-error")).toHaveCount(0);
+  }
+});
+
+test("public SEO routes expose landing HTML, canonical metadata, schema, and crawler files", async ({ page }) => {
+  const response = await page.request.get("/", { maxRedirects: 0 });
+  expect(response.status()).toBe(200);
+  const html = await response.text();
+  expect(html).toContain("Teach yourself something new.");
+  expect(html).toContain('type="application/ld+json"');
+  const legacy = await page.request.get("/login?source=bookmark", { maxRedirects: 0 });
+  expect(legacy.status()).toBe(308);
+  expect(legacy.headers().location).toBe("/?source=bookmark");
+  await page.goto("/");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /^https:\/\/newton\.computer\/?$/);
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", "Newton: AI courses for self-directed learning");
+  await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary_large_image");
+  const imageUrl = await page.locator('meta[property="og:image"]').getAttribute("content");
+  expect(imageUrl).toBe("https://newton.computer/images/og-newton.png");
+  const image = await page.request.get(new URL(imageUrl!).pathname);
+  expect(image.status()).toBe(200);
+  expect(image.headers()["content-type"]).toContain("image/png");
+  const jsonLd = JSON.parse(await page.locator('script[type="application/ld+json"]').innerText());
+  expect(jsonLd["@graph"].map((item: { "@type": string }) => item["@type"])).toEqual(["WebSite", "WebApplication"]);
+  const robots = await page.request.get("/robots.txt");
+  expect(robots.status()).toBe(200);
+  expect(await robots.text()).toContain("User-Agent: *");
+  expect(await robots.text()).toContain("Sitemap: https://newton.computer/sitemap.xml");
+  const sitemap = await page.request.get("/sitemap.xml");
+  expect(sitemap.status()).toBe(200);
+  expect(await sitemap.text()).toContain("<loc>https://newton.computer/</loc>");
+  expect(await sitemap.text()).toContain("<loc>https://newton.computer/about</loc>");
+  expect(await sitemap.text()).not.toContain("/login");
+  await page.getByRole("link", { name: "About Newton", exact: true }).click();
+  await expect(page).toHaveURL(/\/about$/);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://newton.computer/about");
+  for (const width of [1440, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.screenshot({ path: `test-results/about-${width}.png`, fullPage: true });
   }
 });

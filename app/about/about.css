@@ -1,0 +1,7 @@
+.about-page { max-width: 72ch; padding-block: clamp(2rem, 6vw, 5rem); }
+.about-page h1 { margin: 0; font-size: clamp(2.5rem, 5vw, 4rem); line-height: 1.1; }
+.about-intro { font-size: 1.5rem; line-height: 1.4; margin-block: 1.25rem 3rem; }
+.about-page section { margin-block: 2.5rem; }
+.about-page h2 { font-size: 1.75rem; line-height: 1.2; }
+.about-page p { max-width: 65ch; }
+.about-page a:not(.button-primary) { text-decoration: underline; text-underline-offset: .2em; }

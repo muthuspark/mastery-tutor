@@ -15,5 +15,5 @@ export function HeaderShell({ href, children }: { href: string; children?: React
 }
 
 export function SiteHeaderFallback() {
-  return <HeaderShell href="/login" />;
+  return <HeaderShell href="/" />;
 }

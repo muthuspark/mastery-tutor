@@ -14,7 +14,7 @@ export async function currentUser(requestHeaders?: Headers) {
 }
 export async function requirePageUser() {
   const user = await currentUser();
-  if (!user) redirect("/login");
+  if (!user) redirect("/");
   return user;
 }
 export async function authorize(kind?: "course" | "chapter", params?: { id: string }) {

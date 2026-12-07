@@ -1,12 +1,20 @@
+import type { Metadata } from "next";
+import { LandingPage } from "@/components/landing-page";
+import { LandingStructuredData } from "@/components/landing-structured-data";
 import { TodaysStudy } from "@/components/todays-study";
-import { requirePageUser } from "@/lib/access";
+import { currentUser } from "@/lib/access";
 import { CourseList, type CourseSummary } from "@/components/course-list";
 import { listUserCourses } from "@/lib/course-list";
 import { NewCourseForm } from "@/components/new-course-form";
 import "./studies.css";
 
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
+
 export default async function HomePage() {
-  const user = await requirePageUser();
+  const user = await currentUser();
+  if (!user) return <><LandingStructuredData /><LandingPage /></>;
   let initialCourses: CourseSummary[] | undefined;
   try {
     initialCourses = listUserCourses(user.id).map(({ id, topic, createdAt, startedAt, preparationStatus, progress }) => ({

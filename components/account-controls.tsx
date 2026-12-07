@@ -14,7 +14,7 @@ export function AccountControls({ analytics = false }: { analytics?: boolean }) 
       await queryClient.cancelQueries(); queryClient.clear();
       sessionStorage.removeItem("mastery-user");
       const channel = new BroadcastChannel("mastery-session"); channel.postMessage("changed"); channel.close();
-      window.location.replace("/login");
+      window.location.replace("/");
     } catch { setError("Could not sign out. Try again."); setBusy(false); }
   }
   return <nav aria-label="Main navigation" className="account-navigation">
