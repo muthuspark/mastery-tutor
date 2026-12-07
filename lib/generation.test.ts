@@ -103,6 +103,19 @@ describe("generation coordinator", () => {
     expect(requeued.attempts).toBe(0);
   });
 
+  it("keeps review feedback when explicitly requeuing a failed job", () => {
+    const { chapterId, now } = fixture();
+    const job = enqueueGenerationJob("chapter", chapterId, 1, now);
+    for (let attempt = 0; attempt < GENERATION_MAX_ATTEMPTS; attempt++) {
+      const at = new Date(now.getTime() + attempt * 20_000);
+      const claimed = claimGenerationJob(job.id, "test-worker", at);
+      expect(claimed).toBeDefined();
+      failGenerationJob(job.id, "test-worker", "The generated chapter did not pass quality review: correctness at example: Fix the calculation.", true, at);
+    }
+    const requeued = enqueueGenerationJob("chapter", chapterId, 1, new Date(now.getTime() + 61_000));
+    expect(requeued).toMatchObject({ status: "pending", attempts: 0, lastError: expect.stringContaining("Fix the calculation") });
+  });
+
   it("reclaims an expired running job", () => {
     const { chapterId, now } = fixture();
     const job = enqueueGenerationJob("chapter", chapterId, 1, now);

@@ -4,7 +4,11 @@ vi.mock("server-only", () => ({}));
 import { runDeepSeekObject } from "./deepseek";
 
 const schema = z.object({ answer: z.string().min(1) });
-const envelope = (content: unknown = '{"answer":"ok"}', reason: unknown = "stop") => ({ choices: [{ finish_reason: reason, message: { content, reasoning_content: "never use this" } }] });
+const envelope = (content: unknown = '{"answer":"ok"}', status: unknown = "completed") => ({
+  status,
+  output: [{ type: "reasoning", content: [{ type: "reasoning_text", text: "never use this" }] },
+    { type: "message", role: "assistant", status: "completed", content: [{ type: "output_text", text: content }] }],
+});
 const key = "sentinel-deepseek-secret";
 const mockFetch = vi.fn<typeof fetch>();
 beforeEach(() => { vi.useFakeTimers(); vi.stubEnv("DEEPSEEK_API_KEY", ` ${key} `); vi.stubGlobal("fetch", mockFetch); mockFetch.mockReset(); });
@@ -14,12 +18,11 @@ it("authenticates on the server and returns only schema-validated content", asyn
   mockFetch.mockResolvedValue(Response.json(envelope()));
   expect(await runDeepSeekObject("teach", schema, { model: "custom", maxTokens: 4096 })).toEqual({ answer: "ok" });
   const [url, init] = mockFetch.mock.calls[0];
-  expect(url).toBe("https://api.deepseek.com/chat/completions");
+  expect(url).toBe("https://api.deepseek.com/responses");
   expect(init).toMatchObject({ method: "POST", redirect: "manual", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" } });
   const body = JSON.parse(init!.body as string);
-  expect(body).toMatchObject({ model: "custom", max_tokens: 4096, stream: false, response_format: { type: "json_object" }, thinking: { type: "disabled" } });
-  expect(body.messages[0].content).toContain(JSON.stringify(z.toJSONSchema(schema)));
-  expect(body.messages[1]).toEqual({ role: "user", content: "teach" });
+  expect(body).toMatchObject({ model: "custom", max_output_tokens: 4096, stream: false, text: { format: { type: "json_schema", name: "tutor_result", schema: z.toJSONSchema(schema) } }, reasoning: { effort: "none" } });
+  expect(body.input[1]).toEqual({ role: "user", content: "teach" });
   expect(JSON.stringify(body)).not.toContain(key);
 });
 
@@ -43,8 +46,10 @@ it.each([
 });
 
 it.each([
-  {}, { choices: [] }, envelope(null), envelope(""), envelope("  "), envelope("no JSON"), envelope('{"answer":3}'), envelope('{"answer":""}'),
-  envelope(undefined, "length"), envelope(undefined, "content_filter"), envelope(undefined, null), { choices: [{ message: { content: '{"answer":"ok"}' } }] },
+  {}, { status: "completed", output: [] }, envelope(null), envelope(""), envelope("  "), envelope("no JSON"), envelope('{"answer":3}'), envelope('{"answer":""}'),
+  envelope(undefined, "incomplete"), envelope(undefined, "failed"), envelope(undefined, null),
+  { status: "completed", output: [{ type: "message", role: "assistant", status: "incomplete", content: [{ type: "output_text", text: '{"answer":"ok"}' }] }] },
+  { status: "completed", output: [{ type: "message", role: "assistant", status: "completed", content: [{ type: "refusal", text: "No" }] }] },
 ])("rejects invalid completion %#", async (body) => {
   mockFetch.mockResolvedValue(Response.json(body));
   await expect(runDeepSeekObject("teach", schema)).rejects.toMatchObject({ code: "invalid_output", retryable: true });

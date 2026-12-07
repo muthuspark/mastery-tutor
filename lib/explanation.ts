@@ -22,7 +22,7 @@ const renderableExplanationSchema = explanationSchema.superRefine((draft, contex
   }
 });
 
-export async function generateExplanation(explanationId: string, agent?: Agent, guard: () => void = () => {}) {
+export async function generateExplanation(explanationId: string, agent?: Agent, guard: () => void = () => {}, priorFailure?: string | null) {
   const explanation = db.select().from(chapterExplanations).where(eq(chapterExplanations.id, explanationId)).get();
   if (!explanation) throw new Error("Explanation request not found");
   if (explanation.status === "ready" && explanation.content) return explanation;
@@ -94,7 +94,7 @@ export async function generateExplanation(explanationId: string, agent?: Agent, 
     throw new QualityError("The generated explanation did not pass content and math validation. Retry the explanation to try again.");
   }
   const generated = course.qualityPolicyVersion
-    ? await generateReviewedObject(selectedAgent, "chapter", prompt, explanationSchema, { targetId: explanationId, artifactType: "explanation", normalize })
+    ? await generateReviewedObject(selectedAgent, "chapter", prompt, explanationSchema, { targetId: explanationId, artifactType: "explanation", normalize, priorFailure })
     : await generateUnreviewed();
 
   const generatedAt = new Date();

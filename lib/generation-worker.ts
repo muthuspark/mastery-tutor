@@ -62,14 +62,15 @@ export async function processGenerationJob(job: GenerationJob, workerId: string,
     guard();
     const agent = await agentForRequest(new Request("http://localhost"), requestedAgent);
     if (!agent) throw new Error("No generation agent is available");
+    const priorFailure = job.lastError;
     if (job.artifactType === "course") {
-      await prepareCourse(job.targetId, agent, job.generationVersion, guard);
+      await prepareCourse(job.targetId, agent, job.generationVersion, guard, priorFailure);
     } else if (job.artifactType === "chapter") {
-      await generateChapterContent(job.targetId, agent, job.generationVersion, guard);
+      await generateChapterContent(job.targetId, agent, job.generationVersion, guard, priorFailure);
     } else if (job.artifactType === "explanation") {
-      await generateExplanation(job.targetId, agent, guard);
+      await generateExplanation(job.targetId, agent, guard, priorFailure);
     } else {
-      await generateQuiz(job.targetId, agent, job.generationVersion, guard);
+      await generateQuiz(job.targetId, agent, job.generationVersion, guard, priorFailure);
     }
     db.transaction(() => {
       guard();

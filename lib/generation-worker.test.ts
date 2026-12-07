@@ -21,10 +21,12 @@ import { db } from "./db";
 import { chapters, courses, generationJobs } from "./db/schema";
 import { agentForRequest } from "./agent";
 import { generateChapterContent } from "./chapter";
+import { prepareCourse } from "./course-planner";
 import { claimGenerationJob, enqueueGenerationJob, getGenerationJob } from "./generation";
 import { processGenerationJob } from "./generation-worker";
 import { QualityError } from "./quality-contracts";
 import { CodexError } from "./codex-errors";
+import { samplePlan } from "../test/quality-fixtures";
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -60,9 +62,24 @@ it("automatically retries a rejected chapter and publishes only the accepted att
 
   await vi.advanceTimersByTimeAsync(5_000);
   expect(await processGenerationJob(claim(job.id), "test-worker")).toBe("completed");
+  expect(generateChapterContent).toHaveBeenLastCalledWith("chapter", "codex", 1, expect.any(Function), "The example contains inconsistent probabilities.");
   expect(getGenerationJob(job.id)).toMatchObject({ attempts: 2, status: "completed" });
   expect(db.select().from(chapters).get()).toMatchObject({ content: "Accepted lesson", contentGenerationStatus: "ready", contentGenerationVersion: 1 });
   expect(db.select().from(generationJobs).all().filter(item => item.artifactType === "quiz")).toHaveLength(1);
+});
+
+it("passes prior quality findings into a course retry", async () => {
+  db.update(courses).set({ preparationStatus: "pending" }).where(eq(courses.id, "course")).run();
+  vi.mocked(prepareCourse).mockRejectedValueOnce(new QualityError("The generated syllabus did not pass quality review: coverage at chapters[1]: Teach pressure. Try again."));
+  vi.mocked(prepareCourse).mockImplementationOnce(async () => {
+    db.update(courses).set({ preparationStatus: "ready", preparationError: null }).where(eq(courses.id, "course")).run();
+    return samplePlan();
+  });
+  const job = enqueueGenerationJob("course", "course", 1);
+  expect(await processGenerationJob(claim(job.id), "test-worker")).toBe("pending");
+  await vi.advanceTimersByTimeAsync(5_000);
+  expect(await processGenerationJob(claim(job.id), "test-worker")).toBe("completed");
+  expect(prepareCourse).toHaveBeenLastCalledWith("course", "codex", 1, expect.any(Function), expect.stringContaining("Teach pressure"));
 });
 
 it("stops after three rejected attempts without publishing or scheduling a quiz", async () => {

@@ -7,10 +7,13 @@ import { CodexError } from "./codex-errors";
 type DeepSeekOptions = { model?: string; timeoutMs?: number; maxTokens?: number };
 
 const completionSchema = z.object({
-  choices: z.array(z.object({
-    finish_reason: z.literal("stop"),
-    message: z.object({ content: z.string().trim().min(1) }),
-  })).min(1),
+  status: z.literal("completed"),
+  output: z.array(z.object({
+    type: z.string(),
+    role: z.string().optional(),
+    status: z.string().optional(),
+    content: z.array(z.object({ type: z.string(), text: z.string().optional() })).optional(),
+  })),
 });
 
 function httpFailure(status: number) {
@@ -31,7 +34,7 @@ export async function runDeepSeekObject<T>(
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), options.timeoutMs ?? agentTimeoutMs("deepseek"));
   try {
-    const response = await fetch("https://api.deepseek.com/chat/completions", {
+    const response = await fetch("https://api.deepseek.com/responses", {
       method: "POST",
       redirect: "manual",
       signal: controller.signal,
@@ -39,11 +42,11 @@ export async function runDeepSeekObject<T>(
       body: JSON.stringify({
         model: options.model ?? "deepseek-flash",
         stream: false,
-        response_format: { type: "json_object" },
-        thinking: { type: "disabled" },
-        max_tokens: options.maxTokens ?? 16384,
-        messages: [
-          { role: "system", content: `Return only a valid JSON object that matches the supplied JSON Schema. Illustrative JSON format: {"example":"value"}. This example shows JSON syntax only; use the actual fields and constraints from the schema instead.\nJSON Schema:\n${JSON.stringify(z.toJSONSchema(schema))}` },
+        text: { format: { type: "json_schema", name: "tutor_result", schema: z.toJSONSchema(schema) } },
+        reasoning: { effort: "none" },
+        max_output_tokens: options.maxTokens ?? 16384,
+        input: [
+          { role: "system", content: "Return the requested object using the supplied JSON schema." },
           { role: "user", content: prompt },
         ],
       }),
@@ -54,7 +57,10 @@ export async function runDeepSeekObject<T>(
       throw httpFailure(response.status);
     }
     const envelope = completionSchema.parse(await response.json());
-    return schema.parse(JSON.parse(envelope.choices[0].message.content));
+    const messages = envelope.output.filter((item) => item.type === "message" && item.role === "assistant" && item.status === "completed");
+    const content = messages.length === 1 ? messages[0].content?.filter((item) => item.type === "output_text") : undefined;
+    if (content?.length !== 1 || !content[0].text?.trim()) throw new CodexError("invalid_output", "DeepSeek returned invalid structured output.", true);
+    return schema.parse(JSON.parse(content[0].text));
   } catch (error) {
     if (controller.signal.aborted) throw new CodexError("timeout", "DeepSeek API timed out. Try again.", true);
     if (error instanceof CodexError) throw error;

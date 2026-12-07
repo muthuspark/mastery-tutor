@@ -64,7 +64,7 @@ export function enqueueGenerationJob(
           nextRunAt: at,
           leaseOwner: null,
           leaseExpiresAt: null,
-          lastError: null,
+          lastError: existing.status === "failed" ? existing.lastError : null,
           updatedAt: at,
         })
         .where(eq(generationJobs.id, existing.id))

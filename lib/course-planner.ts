@@ -19,12 +19,13 @@ Prerequisites use ZERO-BASED indexes and must refer only to earlier chapters. No
 Choose photos, diagrams, timelines, tables, code, or formulas only when they help the teaching purpose. Do not require decorative visuals or a coding example for every subject.
 Return only the structured brief and syllabus.`;
 
-export async function prepareCourse(courseId: string, agent: Agent, version: number, guard: () => void) {
+export async function prepareCourse(courseId: string, agent: Agent, version: number, guard: () => void, priorFailure?: string | null) {
   const course = db.select().from(courses).where(eq(courses.id, courseId)).get();
   if (!course?.learningRequest || course.preparationVersion !== version) throw new Error("Course preparation is stale or not found");
   const profile = courseProfilePrompt(courseId);
   const plan = await generateReviewedObject(agent, "syllabus", `${COURSE_PLAN_PROMPT}\n${profile}\nLearning request (JSON data): ${JSON.stringify(course.learningRequest)}`, coursePlanSchema, {
     targetId: courseId,
+    priorFailure,
     onStage(stage) {
       db.transaction(() => {
         guard();

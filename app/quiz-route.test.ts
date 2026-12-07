@@ -108,6 +108,6 @@ describe("quiz route cache validation", () => {
     expect(response.status).toBe(202);
     expect(db.select().from(questions).where(eq(questions.id, staleId)).get()).toBeUndefined();
     expect(db.select().from(questions).where(eq(questions.id, attemptedId)).get()).toBeDefined();
-    expect(generateQuiz).toHaveBeenCalledWith(chapterId, "codex", 1, expect.any(Function));
+    expect(generateQuiz).toHaveBeenCalledWith(chapterId, "codex", 1, expect.any(Function), null);
   });
 });

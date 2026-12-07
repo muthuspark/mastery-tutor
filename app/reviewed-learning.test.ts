@@ -50,7 +50,9 @@ it("reviews the normalized lesson and grounds quiz writing and review in the acc
 it("does not publish a lesson that repeatedly fails review", async () => {
   const draft = { content: "A lesson", pretest: "Think", summary: "Summary" };
   const review = { issues: [{ severity: "blocking", category: "alignment", location: "content", evidence: "Missing isolation", guidance: "Explain isolation" }] };
-  vi.mocked(runAgentObject).mockResolvedValueOnce(draft).mockResolvedValueOnce(review).mockResolvedValueOnce(draft).mockResolvedValueOnce(review);
+  vi.mocked(runAgentObject).mockResolvedValueOnce(draft).mockResolvedValueOnce(review)
+    .mockResolvedValueOnce(draft).mockResolvedValueOnce(review)
+    .mockResolvedValueOnce(draft).mockResolvedValueOnce(review);
   await expect(generateChapterContent(chapterId, "codex", 1)).rejects.toThrow("quality review");
   expect(db.select().from(chapters).get()?.content).toBeNull();
 });

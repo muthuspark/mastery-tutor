@@ -29,6 +29,7 @@ export async function generateChapterContent(
   agent?: Agent,
   generationVersion?: number,
   guard: () => void = () => {},
+  priorFailure?: string | null,
 ) {
   const chapter = db.select().from(chapters).where(eq(chapters.id, id)).get();
   if (!chapter) throw new Error("Chapter not found");
@@ -86,7 +87,7 @@ export async function generateChapterContent(
     throw new QualityError("The generated chapter did not pass content and math validation. Regenerate it to try again.");
   }
   const generated = course.qualityPolicyVersion
-    ? await generateReviewedObject(selectedAgent, "chapter", prompt, chapterSchema, { normalize, targetId: id })
+    ? await generateReviewedObject(selectedAgent, "chapter", prompt, chapterSchema, { normalize, targetId: id, priorFailure })
     : await generateUnreviewedChapter(selectedAgent);
   const now = new Date();
   const updated = db.transaction((tx) => {

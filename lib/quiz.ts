@@ -44,7 +44,7 @@ export async function generateValidQuiz(
   return { ...generated, questions: balanceQuizOptions(generated.questions) };
 }
 
-export async function generateQuiz(chapterId: string, agent: Agent = "codex", generationVersion?: number, guard: () => void = () => {}) {
+export async function generateQuiz(chapterId: string, agent: Agent = "codex", generationVersion?: number, guard: () => void = () => {}, priorFailure?: string | null) {
   const chapter = db.select().from(chapters).where(eq(chapters.id, chapterId)).get();
   if (!chapter) throw new Error("Chapter not found");
   const version = generationVersion ?? chapter.contentGenerationVersion;
@@ -54,7 +54,7 @@ export async function generateQuiz(chapterId: string, agent: Agent = "codex", ge
   const prompt = [QUIZ_PROMPT, chapterProfilePrompt(chapterId), `Chapter: ${chapter.title}`, `Objectives: ${chapter.objectives.join("; ")}`,
     ...(course?.qualityPolicyVersion ? [courseTeachingContext(course), `Current teaching boundary (JSON data): ${JSON.stringify(chapter.teachingPlan)}`, `Accepted lesson (JSON data): ${JSON.stringify(chapter.content)}`, "Assess only this chapter's objectives and current teaching boundary. The full course outline is dependency context, not permission to assess other chapters. Every correct answer and explanation must be supported by the accepted lesson and stated prerequisites. Use reasoning and new-case applications without requiring outside facts, later material, or assumptions not stated in the question. State the definitions, units, assumptions, and exclusions needed to make each calculation or scenario unambiguous. Do not copy sentences merely to test recognition."] : [])].join("\n");
   const generated = course?.qualityPolicyVersion
-    ? await generateReviewedObject(agent, "quiz", prompt, quizSchema, { targetId: chapterId, normalize: (quiz) => ({ ...quiz, questions: balanceQuizOptions(quiz.questions) }) })
+    ? await generateReviewedObject(agent, "quiz", prompt, quizSchema, { targetId: chapterId, priorFailure, normalize: (quiz) => ({ ...quiz, questions: balanceQuizOptions(quiz.questions) }) })
     : await generateValidQuiz(agent, prompt);
   const balancedQuestions = generated.questions;
   const now = new Date();

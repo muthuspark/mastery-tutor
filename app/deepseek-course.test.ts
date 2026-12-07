@@ -22,7 +22,7 @@ import { claimGenerationJob } from "@/lib/generation";
 import { processGenerationJob } from "@/lib/generation-worker";
 import { samplePlan } from "../test/quality-fixtures";
 const mockFetch = vi.fn<typeof fetch>();
-const complete = (data: unknown) => Response.json({ choices: [{ finish_reason: "stop", message: { content: JSON.stringify(data) } }] });
+const complete = (data: unknown) => Response.json({ status: "completed", output: [{ type: "message", role: "assistant", status: "completed", content: [{ type: "output_text", text: JSON.stringify(data) }] }] });
 const request = () => new Request("http://localhost/api/courses", { method: "POST", body: JSON.stringify({ topic: "Learn OS mechanisms", agent: "deepseek" }) });
 beforeEach(() => {
   db.delete(learnerProfile).run();
