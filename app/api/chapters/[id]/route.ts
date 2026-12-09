@@ -25,7 +25,7 @@ async function getChapter(id: string) {
 
 export function codexErrorResponse(error: unknown) {
   if (error instanceof QualityError) {
-    return NextResponse.json({ error: { code: "generation_failed", message: error.message, retryable: true } }, { status: 503 });
+    return NextResponse.json({ error: { code: "generation_failed", message: "We could not prepare a reliable chapter. Please try again.", retryable: true } }, { status: 503 });
   }
   if (!(error instanceof CodexError)) {
     return NextResponse.json(
@@ -52,7 +52,7 @@ async function generateChapter(id: string, force = false, agent?: Agent) {
   const reviewed = db.select().from(courses).where(eq(courses.id, chapter.courseId)).get()?.qualityPolicyVersion;
   if (reviewed) {
     if (chapter.contentGenerationStatus === "ready" && chapter.content) return chapter;
-    if (chapter.contentGenerationStatus === "failed") return NextResponse.json({ error: { code: "generation_failed", message: chapter.contentGenerationError ?? "Could not prepare this chapter. Regenerate it to try again.", retryable: true } }, { status: 503 });
+    if (chapter.contentGenerationStatus === "failed") return NextResponse.json({ error: { code: "generation_failed", message: "We could not prepare a reliable chapter. Please try again.", retryable: true } }, { status: 503 });
     enqueueGenerationJob("chapter", id, chapter.contentGenerationVersion);
     return NextResponse.json({ status: "generating", retryable: true }, { status: 202 });
   }

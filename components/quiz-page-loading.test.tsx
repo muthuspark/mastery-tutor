@@ -5,7 +5,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { QuizPage } from "./quiz-page";
 
 vi.mock("next/navigation", () => ({ useParams: () => ({ id: "course", idx: "0" }) }));
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+afterEach(() => { vi.useRealTimers(); localStorage.clear(); cleanup(); vi.unstubAllGlobals(); });
 
 const course = { chapters: [{ id: "chapter", idx: 0, status: "open" }] };
 const quiz = { questions: [{ id: "question", type: "mcq", prompt: "Which solution satisfies the equation?", options: ["First", "Second"], isReview: false }] };
@@ -17,11 +17,12 @@ function mount(fetch: ReturnType<typeof vi.fn>) {
 }
 const loaded = () => screen.findByRole("heading", { name: quiz.questions[0].prompt });
 
-it("shows the saved quality failure reason instead of a generic load error", async () => {
+it("keeps internal quality-review details out of the learner error", async () => {
   const reason = "The generated quiz did not pass quality review: alignment at questions[2]: Use only currency assumptions taught in this lesson. Try again.";
   const fetch = vi.fn().mockResolvedValueOnce(response(course)).mockResolvedValue(response({ error: { code: "generation_failed", message: reason, retryable: true } }, 503));
   mount(fetch);
-  expect(await screen.findByRole("alert")).toHaveTextContent(reason);
+  expect(await screen.findByRole("alert")).toHaveTextContent("We could not prepare a reliable quiz. Please try again.");
+  expect(screen.getByRole("alert")).not.toHaveTextContent(reason);
   expect(screen.getByRole("button", { name: "Try again" })).toBeEnabled();
   expect(fetch).toHaveBeenCalledTimes(2);
 });
@@ -42,26 +43,26 @@ it("automatically retries pending preparation and renders the recovered quiz", a
     .mockResolvedValueOnce(response({ status: "generating" }, 202))
     .mockImplementationOnce(() => new Promise(done => { resolve = done; }));
   mount(fetch);
-  await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(3));
-  expect(screen.getByRole("status")).toHaveTextContent("Preparing your QnA…");
+  await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(3), { timeout: 2500 });
+  expect(screen.getByRole("status")).toHaveTextContent("updates automatically");
   expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   await act(async () => resolve(response(quiz)));
   expect(await loaded()).toBeVisible();
   expect(fetch.mock.calls.map(([url]) => url)).toEqual(["/api/courses/course", "/api/chapters/chapter/quiz", "/api/chapters/chapter/quiz"]);
 });
 
-it("offers manual recovery after the bounded preparation retries run out", async () => {
+it("keeps polling past the former retry limit and recovers a prefetched pending quiz", async () => {
+  vi.useFakeTimers();
   const fetch = vi.fn(async (url: string) => response(url.includes("/quiz") ? { status: "generating" } : course, url.includes("/quiz") ? 202 : 200));
   mount(fetch);
-  expect(await screen.findByRole("heading", { name: "QnA still preparing" })).toBeVisible();
-  expect(screen.getByRole("status")).toHaveTextContent("still being prepared");
-  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
-  expect(fetch).toHaveBeenCalledTimes(6); // Course lookup plus initial quiz request and four retries.
-  expect(screen.queryByRole("link", { name: /^Back to/ })).not.toBeInTheDocument();
+  await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+  for (let i = 0; i < 7; i++) await act(async () => { await vi.advanceTimersByTimeAsync(1000); });
+  expect(fetch.mock.calls.filter(([url]) => url.includes("/quiz")).length).toBeGreaterThan(5);
+  expect(screen.getByRole("link", { name: "Back to chapter" })).toBeVisible();
   fetch.mockResolvedValueOnce(response(quiz));
-  fireEvent.click(screen.getByRole("button", { name: "Try again" }));
-  expect(await loaded()).toBeVisible();
-  expect(fetch).toHaveBeenCalledTimes(7);
+  await act(async () => { await vi.advanceTimersByTimeAsync(1000); });
+  await act(async () => { await vi.advanceTimersByTimeAsync(10); });
+  expect(screen.getByRole("heading", { name: quiz.questions[0].prompt })).toBeVisible();
 });
 
 it.each(["http", "network"])("recovers a %s quiz failure by refetching only the quiz", async failure => {
@@ -75,7 +76,7 @@ it.each(["http", "network"])("recovers a %s quiz failure by refetching only the 
   const retry = screen.getByRole("button", { name: "Try again" });
   retry.focus();
   expect(retry).toHaveFocus();
-  expect(screen.queryByRole("link", { name: /^Back to/ })).not.toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Back to chapter" })).toHaveAttribute("href", "/course/course/ch/0");
   fireEvent.click(retry);
   await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(3));
   expect(await screen.findByRole("status")).toHaveTextContent("Preparing your QnA…");
@@ -103,7 +104,7 @@ it.each([
   const fetch = vi.fn().mockResolvedValue(response(body, status));
   mount(fetch);
   expect(await screen.findByRole("alert")).toHaveTextContent(message);
-  expect(screen.queryByRole("link", { name: /^Back to/ })).not.toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Back to chapter" })).toHaveAttribute("href", "/course/course/ch/0");
   expect(screen.queryByRole("button", { name: "Try again" })).not.toBeInTheDocument();
   expect(fetch).toHaveBeenCalledTimes(1);
 });
@@ -112,7 +113,7 @@ it.each([403, 404])("handles a chapter becoming unavailable at quiz fetch time (
   mount(vi.fn().mockResolvedValueOnce(response(course)).mockResolvedValueOnce(response({}, status)));
   expect(await screen.findByRole("heading", { name: "QnA unavailable" })).toBeVisible();
   expect(screen.getByRole("alert")).toHaveTextContent(status === 403 ? "This chapter is locked." : "This chapter is unavailable.");
-  expect(screen.queryByRole("link", { name: /^Back to/ })).not.toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Back to chapter" })).toHaveAttribute("href", "/course/course/ch/0");
 });
 
 it("offers recovery for an empty quiz response", async () => {

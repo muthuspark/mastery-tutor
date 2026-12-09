@@ -1,6 +1,7 @@
 import { z } from "zod";
+import { PROFILE_MAX_LENGTH } from "./profile-limits";
 
-export const PROFILE_MAX_LENGTH = 2_000;
+export { PROFILE_MAX_LENGTH } from "./profile-limits";
 export const profileSchema = z.object({
   aboutMe: z.string().max(PROFILE_MAX_LENGTH).trim(),
 }).strict();

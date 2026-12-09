@@ -37,9 +37,9 @@ describe("bounded quality review", () => {
     const run = vi.fn<typeof runAgentObject>().mockResolvedValue({});
     await expect(generateReviewedObject("codex", "syllabus", "Context", coursePlanSchema, { run })).rejects.toBeInstanceOf(QualityError);
     expect(run).toHaveBeenCalledTimes(2);
-    run.mockReset().mockResolvedValueOnce(samplePlan()).mockResolvedValueOnce({});
+    run.mockReset().mockResolvedValueOnce(samplePlan()).mockResolvedValue({});
     await expect(generateReviewedObject("codex", "syllabus", "Context", coursePlanSchema, { run })).rejects.toBeInstanceOf(QualityError);
-    expect(run).toHaveBeenCalledTimes(2);
+    expect(run).toHaveBeenCalledTimes(3);
   });
   it("still repairs reviewer findings after a structural repair", async () => {
     const run = vi.fn<typeof runAgentObject>();
@@ -67,4 +67,11 @@ describe("bounded quality review", () => {
     expect(run.mock.calls[0][2]).toContain("Teach pressure");
     expect(run.mock.calls[1][2]).toContain("Teach pressure");
   });
+});
+
+it("retries a malformed review against the same draft without rewriting accepted material", async () => {
+  const run = vi.fn<typeof runAgentObject>().mockResolvedValueOnce(samplePlan()).mockResolvedValueOnce({}).mockResolvedValueOnce({ issues: [] });
+  await expect(generateReviewedObject("deepseek", "syllabus", "Context", coursePlanSchema, { run })).resolves.toEqual(samplePlan());
+  expect(run.mock.calls.map(call => call[1])).toEqual(["syllabus", "review", "review"]);
+  expect(run.mock.calls[2][2]).toContain("SAME draft");
 });

@@ -73,7 +73,8 @@ describe("email authentication", () => {
     expect(await response.clone().json()).toEqual({ success: true });
     expect(response.headers.get("set-cookie")).toContain("HttpOnly");
     const saved = db.select().from(session).get()!;
-    expect(saved.expiresAt.getTime() - saved.createdAt.getTime()).toBe(7 * 86400_000);
+    // Better Auth assigns creation and expiry timestamps separately; allow subsecond clock drift.
+    expect(Math.abs(saved.expiresAt.getTime() - saved.createdAt.getTime() - 365 * 86400_000)).toBeLessThan(1000);
     expect((await verify("owner@example.com", code)).status).toBe(400);
     state.headers.set("cookie", response.headers.getSetCookie().map(v => v.split(";")[0]).join("; "));
     expect((await listCourses()).status).toBe(200);

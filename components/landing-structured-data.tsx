@@ -1,4 +1,5 @@
 import { siteDescription, siteUrl } from "@/lib/site-metadata";
+import { headers } from "next/headers";
 
 const structuredData = {
   "@context": "https://schema.org",
@@ -18,6 +19,7 @@ const structuredData = {
   ],
 };
 
-export function LandingStructuredData() {
-  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />;
+export async function LandingStructuredData() {
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
+  return <script nonce={nonce} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />;
 }

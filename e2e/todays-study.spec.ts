@@ -9,6 +9,8 @@ function seed() {
   const user = sqlite
     .prepare("SELECT id FROM user WHERE email='owner@example.com'")
     .get() as { id: string };
+  // Isolate this fixture from completed courses created by earlier browser tests.
+  sqlite.prepare("DELETE FROM courses WHERE user_id=?").run(user.id);
   const course = `today-${randomUUID()}`,
     next = `today-${randomUUID()}`,
     chapter = `${course}-chapter`,

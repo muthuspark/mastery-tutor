@@ -34,7 +34,7 @@ it.each(["passed", "open"])("loads a %s lesson and only prefetches assessments f
     await waitFor(() => expect(fetch).toHaveBeenCalledWith("/api/chapters/chapter/explanations"));
     expect(fetch.mock.calls.map(([url]) => url)).toContain("/api/chapters/chapter");
   } else {
-    await waitFor(() => expect(fetch).toHaveBeenCalledWith("/api/chapters/chapter/quiz"));
+    await waitFor(() => expect(fetch).toHaveBeenCalledWith("/api/chapters/chapter/quiz", { cache: "no-store" }));
     expect(fetch).toHaveBeenCalledWith("/api/chapters/next");
   }
 });

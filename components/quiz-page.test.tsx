@@ -5,7 +5,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { QuizPage } from "./quiz-page";
 
 vi.mock("next/navigation", () => ({ useParams: () => ({ id: "course", idx: "0" }) }));
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+afterEach(() => { localStorage.clear(); cleanup(); vi.unstubAllGlobals(); });
 
 const questions = [1, 2, 3].map(number => ({
   id: `q${number}`, type: "mcq", prompt: `Question ${number}`,
@@ -67,7 +67,7 @@ it("recovers the earliest skipped question with a focused alert and submits all 
   const submit = await mount();
   next(); next(); answer(3); submitAnswers();
   expect(screen.getByRole("heading", { name: "Question 1" })).toBeVisible();
-  expect(screen.getByRole("alert")).toHaveTextContent("Answer question 1 before submitting. Your other answers are saved.");
+  expect(screen.getByRole("alert")).toHaveTextContent("Answer question 1 before submitting. Your other answers are kept on this device.");
   expect(screen.getByRole("alert")).toHaveFocus();
   expect(submit).not.toHaveBeenCalled();
   answer(1);
@@ -92,7 +92,7 @@ it("locks navigation and answers during submission, then preserves answers after
   expect(screen.getByRole("button", { name: "Previous question" })).toBeDisabled();
   expect(screen.getByRole("button", { name: "Grading your answers…" })).toBeDisabled();
   for (const radio of screen.getAllByRole("radio")) expect(radio).toBeDisabled();
-  expect(screen.queryByRole("link", { name: /^Back to/ })).not.toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: "Back to chapter" })).not.toBeInTheDocument();
   previous();
   expect(screen.getByRole("heading", { name: "Question 3" })).toBeVisible();
   expect(submit).toHaveBeenCalledTimes(1);

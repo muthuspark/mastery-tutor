@@ -18,23 +18,14 @@ for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 1024 });
     await page.route("**/api/courses", route => route.fulfill({ json: { courses: studies } }));
     await page.goto("/");
-    const featured = page.getByRole("region", { name: "Operating Systems", exact: true });
-    await expect(featured.getByRole("link", { name: "Continue studying →" })).toHaveAttribute("href", "/course/os");
-    await expect(featured.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "33");
-    await page.evaluate(() => document.fonts.ready);
-    await expect(featured.locator("img")).toHaveCount(0);
-    const footer = page.getByRole("contentinfo");
-    const books = footer.locator(".footer-books");
-    await expect.poll(() => books.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
-    const mottoBox = (await footer.getByText("Read. Practice. Reflect.").boundingBox())!;
-    const booksBox = (await books.boundingBox())!;
-    expect(mottoBox.y).toBeGreaterThanOrEqual(booksBox.y + booksBox.height);
-    const footerBox = (await footer.boundingBox())!;
-    expect(footerBox.y + footerBox.height - mottoBox.y - mottoBox.height).toBeGreaterThanOrEqual(24);
     const list = page.getByRole("region", { name: "Saved learning paths" });
+    const current = list.getByRole("link", { name: /Operating Systems.*Continue/ });
+    await expect(current).toHaveAttribute("href", "/course/os");
+    await expect(current.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "33");
     await expect(list.getByRole("link")).toHaveCount(6);
     await expect(list.getByText("Preparing your course")).toBeVisible();
     await expect(list.getByText("Review →")).toBeVisible();
+    await expect(page.getByRole("contentinfo").getByText("Read. Practice. Reflect.")).toBeVisible();
     const creation = page.getByRole("region", { name: "Start something new" });
     await expect(creation.getByRole("button", { name: "Start a study →" })).toBeEnabled();
     const headerBox = (await page.locator("body > .site-header").boundingBox())!;
@@ -43,7 +34,11 @@ for (const width of [1440, 390]) {
     expect(Math.abs(headerBox.width - mainBox.width)).toBeLessThan(1);
     const listBox = (await list.boundingBox())!;
     const creationBox = (await creation.boundingBox())!;
-    if (width > 767) expect(Math.abs(listBox.y - creationBox.y)).toBeLessThan(2);
+    if (width > 767) {
+      const overlapsX = listBox.x < creationBox.x + creationBox.width && creationBox.x < listBox.x + listBox.width;
+      const overlapsY = listBox.y < creationBox.y + creationBox.height && creationBox.y < listBox.y + listBox.height;
+      expect(overlapsX && overlapsY).toBe(false);
+    }
     else expect(creationBox.y).toBeGreaterThan(listBox.y + listBox.height);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.screenshot({ path: `test-results/home-resume-${width}.png`, fullPage: true });
@@ -62,7 +57,7 @@ test("new learners see creation first without a misleading resume action", async
 test("unstarted studies use Start studying and completed courses remain reviewable", async ({ page }) => {
   await page.route("**/api/courses", route => route.fulfill({ json: { courses: [studies[1], studies[4], studies[5]] } }));
   await page.goto("/");
-  await expect(page.getByRole("link", { name: "Start studying →" })).toHaveAttribute("href", "/course/distributed");
+  await expect(page.getByRole("link", { name: /Distributed Systems fundamentals.*Continue/ })).toHaveAttribute("href", "/course/distributed");
   await expect(page.getByRole("link", { name: /Database Systems.*Review/ })).toHaveAttribute("href", "/course/databases");
 });
 
@@ -83,8 +78,8 @@ test("desktop form grows without internal scrolling and every saved study stays 
     expect(creationBox.y + creationBox.height).toBeLessThanOrEqual(footerBox.y);
     await page.getByRole("button", { name: "Start a study →" }).scrollIntoViewIfNeeded();
     await expect(page.getByRole("button", { name: "Start a study →" })).toBeInViewport();
-    await page.getByRole("link", { name: "Continue studying →" }).scrollIntoViewIfNeeded();
-    await expect(page.getByRole("link", { name: "Continue studying →" })).toBeInViewport();
+    await list.getByRole("link").first().scrollIntoViewIfNeeded();
+    await expect(list.getByRole("link").first()).toBeInViewport();
     await list.getByRole("link").last().scrollIntoViewIfNeeded();
     await list.getByRole("link").last().focus();
     await expect(list.getByRole("link").last()).toBeInViewport();

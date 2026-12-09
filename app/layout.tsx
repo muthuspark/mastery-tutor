@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { siteMetadata } from "@/lib/site-metadata";
 import { Providers } from "./providers";
 import { SiteHeader } from "@/components/site-header";
@@ -9,7 +10,9 @@ import "./globals.css";
 
 export const metadata: Metadata = siteMetadata;
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  // Every HTML response needs request-time rendering for its fresh CSP nonce.
+  await connection();
   return (
     <html lang="en">
       <body>

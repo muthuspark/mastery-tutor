@@ -7,6 +7,8 @@ import { useEffect } from "react";
 import { MermaidContent } from "@/components/mermaid-content";
 import { ReadingPageState } from "@/components/reading-page-state";
 import { SocraticSession } from "./socratic-session";
+import { QuestionContent } from "./question-content";
+import { fetchQuiz } from "@/lib/quiz-client";
 
 type Direction = "simpler" | "deeper";
 type ExplanationLevel = 1 | 2 | 3 | 4 | 5 | 6;
@@ -21,6 +23,7 @@ type ChapterResponse = {
     generatedAt?: string | null;
   };
   html: string;
+  pretestHtml?: string | null;
 };
 type ExplanationTimeline = {
   canonicalVersion: number;
@@ -121,7 +124,7 @@ export function ChapterPage() {
     if (!chapter || chapter.status === "passed" || preparingVersion || failedVersion || activeExplanation || !chapterQuery.data || !courseQuery.data) return;
     void queryClient.prefetchQuery({
       queryKey: ["quiz-v2", params.id, params.idx],
-      queryFn: () => fetchReadyJson(`/api/chapters/${chapter.id}/quiz`),
+      queryFn: () => fetchQuiz(`/api/chapters/${chapter.id}/quiz`),
       retry: retryReadyContent,
       retryDelay: retryReadyContentDelay,
     });
@@ -227,7 +230,7 @@ export function ChapterPage() {
     )) : <MermaidContent html={chapterQuery.data.html} />}
 
     {preparingVersion ? <p role="status" className="ui mt-8 text-sm text-[var(--muted)]">Preparing the original explanation. Earlier accepted explanations remain available above.</p> : failedVersion ? <p role="alert" className="ui mt-8 text-sm">Could not prepare the new chapter version. Your earlier explanations remain available above.</p> : null}
-    {chapterQuery.data.chapter.pretest ? <p className="mt-12 border-t border-[var(--line)] pt-5 text-lg text-[var(--brown)]"><span className="font-bold text-[var(--ink)]">Before you continue.</span> {chapterQuery.data.chapter.pretest}</p> : null}
+    {chapterQuery.data.chapter.pretest ? <section className="mt-8 border-t border-[var(--line)] pt-5" aria-label="Before you continue"><h2 className="text-xl mb-3">Before you continue</h2>{chapterQuery.data.pretestHtml ? <MermaidContent html={chapterQuery.data.pretestHtml} /> : <QuestionContent text={chapterQuery.data.chapter.pretest} />}</section> : null}
 
     <section aria-label="Explanation controls" className="reader-controls ui mt-7 border-t border-[var(--line)] pt-5">
       {currentSection && currentSection.level !== null && currentSection.label

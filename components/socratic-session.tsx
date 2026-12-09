@@ -4,6 +4,8 @@ import { useMutation } from "@tanstack/react-query";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { SocraticRequest, SocraticSessionView } from "@/lib/socratic-contracts";
 
+import { QuestionChoices as ChoiceList } from "./question-choices";
+
 class PracticeError extends Error {
   constructor(message: string, readonly status: number) { super(message); }
 }
@@ -25,11 +27,12 @@ export function SocraticSession({ chapterId, version }: { chapterId: string; ver
     onSuccess: (next) => setSession(next),
     onSettled: () => { inFlight.current = false; },
   });
+  const { mutate } = practice;
   const send = useCallback((input: SocraticRequest) => {
     if (inFlight.current) return;
     inFlight.current = true;
-    practice.mutate(input);
-  }, [practice.mutate]);
+    mutate(input);
+  }, [mutate]);
   useEffect(() => {
     if (startAttempted.current) return;
     startAttempted.current = true;
@@ -91,13 +94,7 @@ function QuestionChoices({ question, promptId, pending, disabled, onAnswer }: {
   }}>
     <fieldset aria-labelledby={promptId} disabled={pending || disabled} className="socratic-choices">
       <legend className="sr-only">Choose your answer</legend>
-      {[...question.options, "I'm not sure"].map((option, index) => {
-        const value = index === question.options.length ? -1 : index;
-        return <label key={index} className="assessment-option flex cursor-pointer items-start gap-3">
-          <input type="radio" name={question.id} value={value} checked={selected === value} onChange={() => setSelected(value)} />
-          <span className="assessment-text min-w-0 flex-1">{value === -1 ? option : `${String.fromCharCode(65 + index)}. ${option}`}</span>
-        </label>;
-      })}
+      <ChoiceList name={question.id} options={[...question.options, "I'm not sure"]} selected={selected === null ? undefined : selected === -1 ? "I'm not sure" : question.options[selected]} disabled={pending || disabled} onChange={(_, index) => setSelected(index === question.options.length ? -1 : index)} />
     </fieldset>
     <div className="socratic-actions mt-5 flex flex-wrap items-center gap-4">
       <button type="submit" className="button-primary ui" disabled={selected === null || pending || disabled}>{pending ? "Thinking it through…" : "Continue"}</button>

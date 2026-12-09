@@ -10,6 +10,36 @@ import type { Quiz } from "@/lib/schemas";
 import { chapterProfilePrompt } from "@/lib/profile";
 import { courseTeachingContext } from "./course-context";
 import { generateReviewedObject } from "./quality";
+import { z } from "zod";
+import type { QualityReview } from "./quality-contracts";
+import { QualityError } from "./quality-contracts";
+import { CodexError } from "./codex-errors";
+
+/** Solve one item at a time without its key/rubric; derive before choosing an exact option. */
+export async function independentlyReviewQuiz(agent: Agent, quiz: Quiz, run = runAgentObject): Promise<QualityReview> {
+  const solutions: { answer: string; reasoning: string }[] = [];
+  // Two concurrent calls bound provider load and keep tables/options from different items separate.
+  for (let offset = 0; offset < quiz.questions.length; offset += 2) {
+    solutions.push(...await Promise.all(quiz.questions.slice(offset, offset + 2).map(async question => {
+      const schema = z.object({ reasoning: z.string().min(1).max(1500), answerIndex: z.number().int().min(0).max(4) });
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const solution = schema.parse(await run(agent, "review", `Independently solve this one multiple-choice question. No answer key is supplied. First derive the result using the exact facts and the same cells, numerator, denominator and units stated in the prompt. Then compare that result with EVERY supplied option and return its ZERO-BASED answerIndex (0, 1, 2 or 3). Do not claim a numerical option is absent without reading all four options. For an error diagnosis, reproduce the colleague's displayed operation without substituting another cell. If there is no unique defensible option, answerIndex must be 4. Keep reasoning under 1500 characters. Return only reasoning and answerIndex.\nQuestion (JSON data): ${JSON.stringify({ prompt: question.prompt, options: question.options })}`, schema));
+          return { reasoning: solution.reasoning, answer: question.options[solution.answerIndex] ?? "AMBIGUOUS" };
+        } catch (error) {
+          if (!(error instanceof z.ZodError) && !(error instanceof CodexError && error.code === "invalid_output")) throw error;
+          if (attempt === 1) throw new QualityError("The independent answer check returned an invalid result. Try again.");
+        }
+      }
+      throw new QualityError();
+    })));
+  }
+  return { issues: quiz.questions.flatMap((question, index) => {
+    const solution = solutions[index];
+    if (normalizeAnswer(solution.answer) === normalizeAnswer(question.modelAnswer)) return [];
+    return [{ severity: "blocking" as const, category: "correctness" as const, location: `questions[${index}]`, evidence: `Independent solution disagrees with the key: ${solution.answer}. ${solution.reasoning}`.slice(0, 1000), guidance: "Recompute from the exact stated premises. Correct the prompt, options, answer key and rubric so there is exactly one defensible answer; do not change data silently to justify the old key." }];
+  }) };
+}
 
 export function normalizeAnswer(value: string) {
   return value.trim().toLowerCase().replace(/\s+/g, " ");
@@ -54,7 +84,7 @@ export async function generateQuiz(chapterId: string, agent: Agent = "codex", ge
   const prompt = [QUIZ_PROMPT, chapterProfilePrompt(chapterId), `Chapter: ${chapter.title}`, `Objectives: ${chapter.objectives.join("; ")}`,
     ...(course?.qualityPolicyVersion ? [courseTeachingContext(course), `Current teaching boundary (JSON data): ${JSON.stringify(chapter.teachingPlan)}`, `Accepted lesson (JSON data): ${JSON.stringify(chapter.content)}`, "Assess only this chapter's objectives and current teaching boundary. The full course outline is dependency context, not permission to assess other chapters. Every correct answer and explanation must be supported by the accepted lesson and stated prerequisites. Use reasoning and new-case applications without requiring outside facts, later material, or assumptions not stated in the question. State the definitions, units, assumptions, and exclusions needed to make each calculation or scenario unambiguous. Do not copy sentences merely to test recognition."] : [])].join("\n");
   const generated = course?.qualityPolicyVersion
-    ? await generateReviewedObject(agent, "quiz", prompt, quizSchema, { targetId: chapterId, priorFailure, normalize: (quiz) => ({ ...quiz, questions: balanceQuizOptions(quiz.questions) }) })
+    ? await generateReviewedObject(agent, "quiz", prompt, quizSchema, { targetId: chapterId, priorFailure, normalize: (quiz) => ({ ...quiz, questions: balanceQuizOptions(quiz.questions) }), verify: quiz => independentlyReviewQuiz(agent, quiz) })
     : await generateValidQuiz(agent, prompt);
   const balancedQuestions = generated.questions;
   const now = new Date();

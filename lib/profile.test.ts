@@ -61,7 +61,8 @@ describe("learner profile", () => {
 
   it("uses the latest profile for syllabus, chapter, quiz, and feedback without changing saved content on save", async () => {
     saveProfile("test-user", "Experienced engineer");
-    vi.mocked(runAgentObject).mockImplementation(async (_agent, task) => {
+    vi.mocked(runAgentObject).mockImplementation(async (_agent, task, prompt) => {
+      if (prompt.startsWith("Independently solve")) return { answerIndex: JSON.parse(prompt.split("Question (JSON data): ")[1]).options.indexOf("A"), reasoning: "Independent reasoning" };
       if (task === "syllabus") return { ...samplePlan(), topic: "Statistics" };
       if (task === "review") return { issues: [] };
       if (task === "chapter") return { content: "A lesson", summary: "Summary", pretest: "Think" };

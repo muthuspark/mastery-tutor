@@ -34,6 +34,19 @@ beforeEach(() => {
   db.insert(chapters).values({ ...samplePlan().chapters[0], id: chapterId, courseId: "course", idx: 0, status: "open", createdAt: new Date() }).run();
 });
 
+it("keeps persisted internal reviewer instructions out of chapter and quiz failure responses", async () => {
+  const diagnostic = "INTERNAL: rewrite options, reviewer findings and rubric";
+  db.update(chapters).set({ contentGenerationStatus: "failed", contentGenerationError: diagnostic, quizGenerationStatus: "failed", quizGenerationError: diagnostic }).where(eq(chapters.id, chapterId)).run();
+  for (const read of [readChapter, readQuiz]) {
+    const response = await read(new Request("http://localhost"), context);
+    expect(response.status).toBe(503);
+    const body = await response.json();
+    expect(body.error.code).toBe("generation_failed");
+    expect(body.error.message).toContain("Please try again");
+    expect(JSON.stringify(body)).not.toContain(diagnostic);
+  }
+});
+
 it("reviews the normalized lesson and grounds quiz writing and review in the accepted lesson", async () => {
   vi.mocked(runAgentObject).mockResolvedValueOnce({ content: "Two processes map address 42 to different physical locations.", pretest: "Predict", summary: "Private address spaces" }).mockResolvedValueOnce({ issues: [] });
   await generateChapterContent(chapterId, "codex", 1);
@@ -41,9 +54,9 @@ it("reviews the normalized lesson and grounds quiz writing and review in the acc
   expect(lessonPrompt).toContain("Explain isolation mechanisms");
   expect(lessonPrompt).toContain("Complete accepted outline");
   expect(lessonPrompt).toContain("Trace two processes reading the same address");
-  vi.mocked(runAgentObject).mockReset().mockResolvedValueOnce({ questions: Array.from({ length: 10 }, (_, idx) => ({ type: "mcq", prompt: `Trace ${idx}`, options: ["Private", "Shared", "Unmapped", "Disk"], modelAnswer: "Private", rubric: "Correct mapping", conceptTag: "isolation" })) }).mockResolvedValueOnce({ issues: [] });
+  vi.mocked(runAgentObject).mockReset().mockResolvedValueOnce({ questions: Array.from({ length: 10 }, (_, idx) => ({ type: "mcq", prompt: `Trace ${idx}`, options: ["Private", "Shared", "Unmapped", "Disk"], modelAnswer: "Private", rubric: "Correct mapping", conceptTag: "isolation" })) }).mockResolvedValueOnce({ issues: [] }).mockImplementation(async (_agent, _task, prompt) => ({ answerIndex: JSON.parse(prompt.split("Question (JSON data): ")[1]).options.indexOf("Private"), reasoning: "Separate address mappings" }));
   await generateQuiz(chapterId, "codex", 1);
-  for (const call of vi.mocked(runAgentObject).mock.calls) expect(call[2]).toContain("Two processes map address 42");
+  for (const call of vi.mocked(runAgentObject).mock.calls.slice(0, 2)) expect(call[2]).toContain("Two processes map address 42");
   expect(db.select().from(questions).all()).toHaveLength(10);
 });
 

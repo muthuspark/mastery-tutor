@@ -16,8 +16,13 @@ export async function chapterResponse(chapter: typeof chapters.$inferSelect) {
     versions.push({ chapterId: chapter.id, generationVersion: chapter.contentGenerationVersion, content: chapter.content, pretest: chapter.pretest, summary: chapter.summary, depthHint: chapter.depthHint, generatedAt: chapter.generatedAt });
   }
   return {
-    chapter,
+    chapter: {
+      ...chapter,
+      contentGenerationError: chapter.contentGenerationError ? "We could not prepare a reliable chapter. Please try again." : null,
+      quizGenerationError: chapter.quizGenerationError ? "We could not prepare a reliable quiz. Please try again." : null,
+    },
     html: await renderMarkdown(chapter.content ?? ""),
+    pretestHtml: chapter.pretest ? await renderMarkdown(chapter.pretest) : null,
     versions: await Promise.all(versions.map(async version => ({
       generationVersion: version.generationVersion,
       depthHint: version.depthHint,

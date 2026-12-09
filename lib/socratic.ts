@@ -6,6 +6,7 @@ import { z } from "zod";
 import { noAgentError, runAgentObject, type Agent } from "./agent";
 import { db } from "./db";
 import { chapters, courses, socraticSessions } from "./db/schema";
+import { generateReviewedObject } from "./quality";
 import { chapterProfilePrompt } from "./profile";
 import { shouldFinishSocratic, socraticQuestionSchema, socraticSessionView, type SocraticRequest, type SocraticState, type SocraticTurn } from "./socratic-contracts";
 
@@ -67,7 +68,7 @@ function teachingContext(chapter: typeof chapters.$inferSelect, turns: SocraticT
   ].join("\n");
 }
 
-async function nextQuestion(agent: Agent, context: string, turns: SocraticTurn[]) {
+async function nextQuestion(agent: Agent, context: string, turns: SocraticTurn[], reviewed = false) {
   const last = turns.at(-1);
   const discoveries = turns.filter((turn) => turn.correct && !turn.usedHint).length;
   const guidance = !last ? "Opening step: notice the problem or tension in a familiar situation. Do not test recognition of the chapter's solution."
@@ -76,7 +77,8 @@ async function nextQuestion(agent: Agent, context: string, turns: SocraticTurn[]
     : last.usedHint ? "Consolidation step: check the reasoning behind the hinted choice with a nearby contrast before adding difficulty."
     : discoveries === 1 ? "Derivation step: build directly on the learner's first observation. Ask WHY it happens or WHAT would have to change, without naming the technical solution for them."
     : "Principle step: test a consequence, boundary, or trade-off of the idea the learner has derived. Keep the same reasoning thread; do not introduce an unrelated topic.";
-  const draft = await runAgentObject(agent, "socratic", `${context}\nWrite question ${turns.length + 1} of at most 5. ${guidance}`, socraticQuestionSchema);
+  const write = reviewed ? generateReviewedObject : runAgentObject;
+  const draft = await write(agent, "socratic", `${context}\nWrite question ${turns.length + 1} of at most 5. ${guidance}\nCheck that the setup and final question ask for the same quantity. Given a deploy day asks for a conditional probability, not the joint probability of a deploy and a failure on a random day. Recompute all numbers and keep the setup, correct option and feedback consistent.`, socraticQuestionSchema);
   const question = socraticQuestionSchema.parse(draft);
   // Shuffle options with their feedback so answer position cannot become a cue.
   const order = question.options.map((_, index) => index);
@@ -93,7 +95,7 @@ async function generateNextState(chapter: typeof chapters.$inferSelect, turns: S
     const result = await runAgentObject(agent, "socratic", `${context}\nThe practice session is finished after ${turns.length} questions. Write a concise explanation (about 100–200 words) retracing the connected reasoning the learner actually worked through: the initial problem, the inference or change it motivated, and the principle or trade-off. Now name and define the chapter's technical concept, explicitly mapping it to what was discovered. Do not assume a correct multiple-choice selection proves the learner can explain it. Clarify the mistakes or uncertainty actually observed, and show the correct reasoning for unresolved questions. Suggest reading the lesson below to connect this discovery to the full chapter, followed by the separate chapter quiz. Do not claim mastery.`, z.object({ summary: z.string().trim().min(1).max(6000) }));
     return { turns, question: null, summary: result.summary };
   }
-  return { turns, question: await nextQuestion(agent, context, turns), summary: null };
+  return { turns, question: await nextQuestion(agent, context, turns, Boolean(db.select().from(courses).where(eq(courses.id, chapter.courseId)).get()?.qualityPolicyVersion)), summary: null };
 }
 
 // Prepare only the likely, unassisted correct branch while the learner reads.
@@ -154,7 +156,7 @@ export async function advanceSocratic(chapterId: string, input: SocraticRequest,
     }
     if (preparations.get(key) === prepared) preparations.delete(key);
   } else {
-    state = { turns: [], question: await nextQuestion(agent, teachingContext(chapter, []), []), summary: null };
+    state = { turns: [], question: await nextQuestion(agent, teachingContext(chapter, []), [], Boolean(db.select().from(courses).where(eq(courses.id, chapter.courseId)).get()?.qualityPolicyVersion)), summary: null };
   }
 
   // Check chapter readiness again after the asynchronous model call, then compare-and-swap

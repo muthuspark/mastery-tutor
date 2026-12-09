@@ -14,7 +14,7 @@ for (const width of [320, 1440]) {
     await page.route("**/api/profile", route => route.fulfill({ json: { aboutMe: "" } }));
 
     await page.goto("/");
-    await page.getByRole("link", { name: "Continue studying →", exact: true }).click();
+    await page.getByRole("link", { name: /Operating Systems.*Continue/ }).click();
     await expect(page.getByRole("heading", { level: 1, name: course.topic })).toBeVisible();
     await expect(page.getByRole("link", { name: /^Back to/ })).toHaveCount(0);
     await page.getByRole("link", { name: "Sharing a core Continue →", exact: true }).click();
@@ -22,7 +22,7 @@ for (const width of [320, 1440]) {
     await expect(page.getByRole("link", { name: /^Back to/ })).toHaveCount(0);
     await page.getByRole("link", { name: "Check your understanding →" }).click();
     await expect(page.getByRole("heading", { name: "Which thread can run?" })).toBeVisible();
-    await expect(page.getByRole("link", { name: /^Back to/ })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Back to chapter", exact: true })).toBeVisible();
 
     await page.goBack();
     await expect(page.getByRole("heading", { level: 1, name: chapter.title })).toBeVisible();
@@ -34,7 +34,7 @@ for (const width of [320, 1440]) {
     await page.goBack();
     await expect(page.getByRole("heading", { name: "Your learning workspace" })).toBeVisible();
 
-    await page.getByRole("link", { name: "Profile settings", exact: true }).click();
+    await page.getByRole("banner").getByRole("link", { name: "Profile settings", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Profile settings" })).toBeVisible();
     await expect(page.getByRole("link", { name: /^Back to/ })).toHaveCount(0);
     await page.goBack();

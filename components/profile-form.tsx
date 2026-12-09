@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { PROFILE_MAX_LENGTH } from "@/lib/profile-schema";
+import { PROFILE_MAX_LENGTH } from "@/lib/profile-limits";
 
 type Profile = { aboutMe: string };
 

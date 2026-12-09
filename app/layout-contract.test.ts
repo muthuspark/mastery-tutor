@@ -37,10 +37,10 @@ describe("page container CSS contract", () => {
     const roots = rules.filter((rule) => rule.selectors.includes(":root"));
     expect(roots).toHaveLength(2);
     expect(roots[0].declarations).toMatchObject({
-      "--layout-max-wide": "77.5rem",
+      "--layout-max-wide": "80rem",
       "--layout-max-reading": "47.5rem",
       "--layout-gutter": "2rem",
-      "--layout-page-space": "1.5rem",
+      "--layout-page-space": "2.5rem",
     });
     expect(roots[1].declarations).toEqual({ "--layout-gutter": "1.25rem", "--layout-page-space": "1.25rem" });
     expect(css).toMatch(/@media \(max-width: 639px\)\s*\{\s*:root\s*\{/);

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { vi } from "vitest";
 vi.mock("server-only", () => ({}));
-import { generateValidQuiz, gradeMcq, normalizeAnswer } from "./quiz";
+import { generateValidQuiz, gradeMcq, normalizeAnswer, independentlyReviewQuiz } from "./quiz";
 
 describe("quiz grading", () => {
   it("normalizes whitespace and grades an MCQ by answer text", () => {
@@ -58,4 +58,14 @@ describe("quiz generation", () => {
     await expect(generateValidQuiz("codex", "prompt", run)).rejects.toThrow("invalid");
     expect(run).toHaveBeenCalledTimes(2);
   });
+});
+
+it("blindly solves questions without exposing the proposed key or rubric to the solver", async () => {
+  const questions = Array.from({ length: 10 }, (_, i) => ({ type: "mcq" as const, prompt: `Compute ${i}`, options: ["Correct", "Wrong", "Other", "Neither"], modelAnswer: "Wrong", rubric: "SECRET KEY RATIONALE", conceptTag: "arithmetic" }));
+  const run = vi.fn().mockResolvedValue({ answerIndex: 0, reasoning: "Independent derivation" });
+  const review = await independentlyReviewQuiz("deepseek", { questions }, run);
+  expect(review.issues).toHaveLength(10);
+  expect(review.issues.every(issue => issue.severity === "blocking")).toBe(true);
+  expect(run.mock.calls[0][2]).not.toContain("SECRET KEY RATIONALE");
+  expect(run.mock.calls[0][2]).not.toContain('"modelAnswer"');
 });

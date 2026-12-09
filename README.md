@@ -134,8 +134,37 @@ npm run lint        # ESLint
 npm run typecheck   # TypeScript
 npm test            # Unit, domain, route, and component tests
 npm run test:e2e:login # Isolated login, two-user study, and mobile browser tests
+npm run test:security # Production build, headers/CSP, favicon, OTP, and lesson checks
 npm run build       # Production build
 ```
+
+### Security headers and CSP
+
+Responses include `nosniff`, `strict-origin-when-cross-origin`, framing protection,
+and a permissions policy disabling camera, microphone, and geolocation. Production
+responses send HSTS with a one-year lifetime for the current host; subdomains and
+HSTS preload are not enabled.
+
+HTML pages use a fresh script nonce generated in `proxy.ts`. Next.js receives the
+same CSP on the internal request so its framework and streaming scripts carry that
+nonce; the landing page’s JSON-LD also carries it. HTML is rendered per request and
+marked `private, no-store` to keep nonce values out of shared caches. Preserve these
+cache headers in the reverse proxy or CDN. See [Next.js CSP guidance](https://nextjs.org/docs/app/guides/content-security-policy).
+
+Production blocks unapproved inline scripts, JavaScript evaluation, frames, and
+plugins. Inline styles remain allowed for KaTeX, Mermaid, and React styles. Images
+can come from the same origin, data/blob URLs, and the existing Wikimedia image
+hosts. Browser API requests and fonts stay on the same origin. Development also
+permits JavaScript evaluation and WebSocket connections for Next.js debugging/HMR.
+HTTPS deployments enable `upgrade-insecure-requests`; local HTTP loopback builds
+leave it disabled. No external email or AI endpoints need browser CSP permissions,
+because those requests run on the server.
+
+`npm run test:security` builds an isolated production server with a temporary
+database and controlled email delivery. It checks security headers, fresh nonces,
+the multi-size apple favicon, real OTP rejection/success, client and direct lesson
+navigation with math, diagrams and Wikimedia images, cross-tab sign-out, and
+blocking of an unapproved inline script. It makes no external email or AI calls.
 
 ## Architecture notes
 

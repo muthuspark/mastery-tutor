@@ -32,7 +32,7 @@ export async function GET(request: Request, context: RouteContext) {
   if (existing) return NextResponse.json(publicAssessment(existing), { headers: { "Cache-Control": "no-store" } });
   const reviewed = db.select().from(courses).where(eq(courses.id, chapter.courseId)).get()?.qualityPolicyVersion;
   if (reviewed) {
-    if (chapter.quizGenerationStatus === "failed") return NextResponse.json({ error: { code: "generation_failed", message: chapter.quizGenerationError ?? "Could not prepare this quiz. Try again.", retryable: true } }, { status: 503 });
+    if (chapter.quizGenerationStatus === "failed") return NextResponse.json({ error: { code: "generation_failed", message: "We could not prepare a reliable quiz. Please try again.", retryable: true } }, { status: 503 });
     if (chapter.contentGenerationStatus !== "ready") return NextResponse.json({ status: "generating", retryable: true }, { status: 202 });
     if (chapter.quizGenerationStatus !== "ready" || chapter.quizGenerationVersion !== chapter.contentGenerationVersion) {
       enqueueGenerationJob("quiz", id, chapter.contentGenerationVersion);
