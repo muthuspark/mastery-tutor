@@ -71,8 +71,8 @@ it("keeps accepted originals and appends a Guided snapshot after explicit regene
   ]);
 });
 
-it("falls back to text if adding missing image attribution would exceed 600 words", async () => {
-  const lesson = Array.from({ length: 598 }, () => "Neuron").join(" ");
+it("falls back to text if adding missing image attribution would exceed 900 words", async () => {
+  const lesson = Array.from({ length: 898 }, () => "Neuron").join(" ");
   vi.mocked(runAgentObject).mockResolvedValue({ content: `${lesson}\n\n![Neuron](${candidate.imageUrl})`, pretest: "Think", summary: "Signals" });
   const chapter = await generateChapterContent("chapter", "codex", 1);
   expect(chapter.content).toBe(lesson);
@@ -95,7 +95,7 @@ const malformedMathDraft = {
 };
 const repairedMathDraft = {
   ...malformedMathDraft,
-  content: "A rate measures change.\n\n$$\n\\frac{T(n+h)-T(n)}{h}\n=2an+ah+b\n$$\n\n### Algebra\n\nContinue with $h\\ne0$.",
+  content: "A rate measures change.\n\n$$\n\\frac{T(n+h)-T(n)}{h}\n=2an+ah+b\n$$\n\n### Algebra\n\nContinue with $$h\\ne0$$.",
 };
 
 it.each([null, 1])("repairs invalid math before saving (quality policy %s)", async (qualityPolicyVersion) => {
@@ -125,4 +125,13 @@ it.each([null, 1])("does not publish math that fails both attempts (quality poli
   const chapter = db.select().from(chapters).get()!;
   expect(chapter.content).toBeNull();
   expect(chapter.contentGenerationStatus).not.toBe("ready");
+});
+
+
+it("stores canonical equations while preserving currency in generated lesson fields", async () => {
+  vi.mocked(runAgentObject).mockResolvedValueOnce({ content: "A plan costs $200 or $50. Use $P(A)$.", pretest: "Find $x^2$.", summary: "Formula $E=mc^2$; price $20." });
+  const chapter = await generateChapterContent("chapter", "codex", 1);
+  expect(chapter.content).toBe("A plan costs $200 or $50. Use $$P(A)$$.");
+  expect(chapter.pretest).toBe("Find $$x^2$$.");
+  expect(chapter.summary).toBe("Formula $$E=mc^2$$; price $20.");
 });

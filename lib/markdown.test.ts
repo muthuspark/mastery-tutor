@@ -48,3 +48,19 @@ describe("renderMarkdown", () => {
     await expect(renderMarkdown("Bad formula: $\\notARealCommand{x}$")).rejects.toThrow("invalid math formatting");
   });
 });
+
+it("renders the screenshot's currency prose without interpreting prices as math", async () => {
+  const text = 'A $1,000 saving thrills less than a $1,000 loss.\n\nA subscription at $200 a month. Emotional drivers: fear of looking disorganized; rational drivers: time saved. Compare the $200 against a competitor’s $50 sticker price.';
+  const html = await renderMarkdown(text);
+  expect(html).not.toContain('katex');
+  expect(html).toContain('$1,000 saving thrills less than a $1,000 loss.');
+  expect(html).toContain('$200 a month. Emotional drivers: fear of looking disorganized');
+  expect(html).toContain('competitor’s $50 sticker price');
+});
+
+it("supports explicit inline/block math beside unescaped prices and legacy equations", async () => {
+  const html = await renderMarkdown('Costs $200 or $50. Probability $$P(A \\mid B)$$ and legacy $E=mc^2$.\n\n$$\nx^2\n$$');
+  expect(html).toContain('Costs $200 or $50.');
+  expect(html.match(/class="katex"/g)).toHaveLength(3);
+  expect(html).toContain('katex-display');
+});

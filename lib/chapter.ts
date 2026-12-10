@@ -11,6 +11,7 @@ import { chapterSchema } from "./schemas";
 import { DEFAULT_EXPLANATION_LEVEL, originalExplanationPromptContract } from "./explanation-levels";
 import { courseProfilePrompt } from "@/lib/profile";
 import { findWikipediaImages } from "./wikipedia-images";
+import { normalizeLegacyMath } from "./markdown-math";
 import { filterChapterImages } from "./chapter-images";
 import { generateReviewedObject } from "./quality";
 import { courseTeachingContext } from "./course-context";
@@ -69,9 +70,10 @@ export async function generateChapterContent(
     ...(course.qualityPolicyVersion ? [courseTeachingContext(course), `Current teaching boundary: ${JSON.stringify(chapter.teachingPlan)}`, "Develop the chapter's new capability with a concrete worked example/application and explain the mechanism or reasoning. Use brief recaps rather than reteaching earlier chapters. Do not depend on unexplained concepts assigned to later chapters."] : []),
   ].join("\n");
   const normalize = (draft: Chapter) => {
-    let content = filterChapterImages(draft.content, images);
-    if (!chapterSchema.shape.content.safeParse(content).success) content = filterChapterImages(draft.content, []);
-    return renderableChapterSchema.parse({ ...draft, content });
+    const canonicalContent = normalizeLegacyMath(draft.content);
+    let content = filterChapterImages(canonicalContent, images);
+    if (!chapterSchema.shape.content.safeParse(content).success) content = filterChapterImages(canonicalContent, []);
+    return renderableChapterSchema.parse({ ...draft, content, pretest: normalizeLegacyMath(draft.pretest), summary: normalizeLegacyMath(draft.summary) });
   };
   async function generateUnreviewedChapter(agent: Agent) {
     let repair = "";

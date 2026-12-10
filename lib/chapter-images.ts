@@ -4,12 +4,13 @@ import { unified } from "unified";
 import remarkParse from "remark-parse";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
+import { mathOptions } from "./markdown-math";
 import type { Root, RootContent } from "mdast";
 import type { WikipediaImage } from "./wikipedia-images";
 
 /** Edit by source offsets so code, math, diagrams, and lesson wording stay intact. */
 export function filterChapterImages(content: string, candidates: WikipediaImage[]) {
-  const tree = unified().use(remarkParse).use(remarkGfm).use(remarkMath).parse(content);
+  const tree = unified().use(remarkParse).use(remarkGfm).use(remarkMath, mathOptions).parse(content);
   const definitions = new Map(tree.children.flatMap((node) => node.type === "definition" ? [[node.identifier, node.url] as const] : []));
   const allowed = new Map(candidates.map((image) => [image.imageUrl, image]));
   const used = new Map<string, WikipediaImage>();

@@ -1,3 +1,5 @@
+import { LESSON_MAX_WORDS } from "./lesson-contract";
+
 export const EXPLANATION_LEVELS = [
   { level: 1, label: "Intuitive" },
   { level: 2, label: "Guided" },
@@ -32,7 +34,7 @@ export function explanationNavigationBaseline(level: ExplanationLevel | null): E
   return level ?? DEFAULT_EXPLANATION_LEVEL;
 }
 
-const COMMON_CONTRACT = `Keep every stated learning objective, preserve correctness, and stay within the learner's stated prerequisites. Do not introduce concepts taught later in the course without explaining them from available prerequisites. Make the explanation self-contained, use clear transitions, and keep it to 600 words or fewer.`;
+const COMMON_CONTRACT = `Keep every stated learning objective, preserve correctness, and stay within the learner's stated prerequisites. Do not introduce concepts taught later in the course without explaining them from available prerequisites. Define necessary standard technical terms and explain the internal mechanism, not just its name or result. Match detail to the requested level. Make the explanation self-contained, use clear transitions, and keep it to ${LESSON_MAX_WORDS} words or fewer.`;
 
 const LEVEL_CONTRACTS: Record<ExplanationLevel, string> = {
   1: `Use ELI5 language: explain as if to a curious five-year-old, using short familiar words and concrete examples. This is a language and intuition target, not permission to omit essential ideas or state anything inaccurate. Use an analogy only when it helps, and clearly explain where its limits are.`,

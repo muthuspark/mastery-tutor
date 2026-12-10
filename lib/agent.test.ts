@@ -62,6 +62,6 @@ it.each(["syllabus", "chapter", "quiz", "grading", "review", "socratic"] as cons
   vi.stubEnv("DEEPSEEK_MODEL", "custom");
   vi.mocked(fetch).mockResolvedValue(Response.json({ status: "completed", output: [{ type: "message", role: "assistant", status: "completed", content: [{ type: "output_text", text: '{"answer":"ok"}' }] }] }));
   expect(await runAgentObject("deepseek", task, "teach", z.object({ answer: z.string() }))).toEqual({ answer: "ok" });
-  expect(JSON.parse(vi.mocked(fetch).mock.calls[0][1]!.body as string)).toMatchObject({ model: "custom", max_output_tokens: task === "socratic" ? 4096 : 16384 });
+  expect(JSON.parse(vi.mocked(fetch).mock.calls[0][1]!.body as string)).toMatchObject({ model: "custom", max_output_tokens: task === "socratic" ? 4096 : 16384, reasoning: { effort: task === "quiz" ? "low" : "none" } });
   expect(execFile).not.toHaveBeenCalled();
 });

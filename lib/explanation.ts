@@ -10,6 +10,7 @@ import { explanationSchema, type Explanation } from "./schemas";
 import { explanationPromptContract, type ExplanationLevel } from "./explanation-levels";
 import { courseProfilePrompt } from "./profile";
 import { findWikipediaImages } from "./wikipedia-images";
+import { normalizeLegacyMath } from "./markdown-math";
 import { filterChapterImages } from "./chapter-images";
 import { generateReviewedObject } from "./quality";
 import { courseTeachingContext } from "./course-context";
@@ -76,8 +77,9 @@ export async function generateExplanation(explanationId: string, agent?: Agent, 
   ].join("\n");
 
   const normalize = (draft: Explanation): Explanation => {
-    let content = filterChapterImages(draft.content, images);
-    if (!explanationSchema.shape.content.safeParse(content).success) content = filterChapterImages(draft.content, []);
+    const canonicalContent = normalizeLegacyMath(draft.content);
+    let content = filterChapterImages(canonicalContent, images);
+    if (!explanationSchema.shape.content.safeParse(content).success) content = filterChapterImages(canonicalContent, []);
     return renderableExplanationSchema.parse({ content });
   };
   async function generateUnreviewed() {

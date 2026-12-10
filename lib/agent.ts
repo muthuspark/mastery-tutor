@@ -39,9 +39,10 @@ export async function runAgentObject<T>(
   task: CodexTask,
   prompt: string,
   schema: z.ZodType<T>,
+  options: { deepSeekReasoningEffort?: "none" | "low" | "high" | "max" } = {},
 ) {
   const model = modelFor(task, agent);
-  if (agent === "deepseek") return runDeepSeekObject(prompt, schema, { model, maxTokens: task === "socratic" ? 4096 : 16384 });
+  if (agent === "deepseek") return runDeepSeekObject(prompt, schema, { model, maxTokens: task === "socratic" ? 4096 : 16384, reasoningEffort: options.deepSeekReasoningEffort ?? (task === "quiz" ? "low" : "none") });
   if (agent === "claude") return runClaudeObject(prompt, schema, { model, ...(task === "socratic" ? { isolated: true } : {}) });
   return runCodexObject(prompt, schema, { model, ...(task === "socratic" ? { reasoningEffort: "low", isolated: true } as const : {}) });
 }

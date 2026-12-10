@@ -1,3 +1,4 @@
+import { mathOptions, normalizeLegacyMath } from "./markdown-math";
 import { unified } from "unified";
 import remarkParse from "remark-parse";
 import remarkGfm from "remark-gfm";
@@ -7,7 +8,8 @@ import type { Root, RootContent } from "mdast";
 
 /** Validate the same Markdown math nodes that rehype-katex will render. */
 export function lessonMathIssues(markdown: string): string[] {
-  const tree = unified().use(remarkParse).use(remarkGfm).use(remarkMath).parse(markdown);
+  markdown = normalizeLegacyMath(markdown);
+  const tree = unified().use(remarkParse).use(remarkGfm).use(remarkMath, mathOptions).parse(markdown);
   const lines = markdown.split(/\r?\n/);
   const issues: string[] = [];
 

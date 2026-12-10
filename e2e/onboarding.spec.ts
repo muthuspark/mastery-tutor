@@ -5,6 +5,7 @@ for (const width of [1440, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
     await page.route("**/api/courses", route => route.fulfill({ json: { courses: [] } }));
     await page.goto("/");
+    await expect(page.getByText("Your saved studies and progress will appear here.")).toBeVisible();
     const creation = page.getByRole("region", { name: "Start something new" });
     await expect(creation.getByText("Pick something you want to learn. We’ll turn it into a chapter-by-chapter learning path.")).toBeVisible();
     const profile = creation.getByRole("link", { name: "Profile settings" });

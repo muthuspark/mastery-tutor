@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { LESSON_MAX_WORDS } from "./lesson-contract";
 
 const normalizeOption = (value: string) => value.trim().toLowerCase().replace(/\s+/g, " ");
 
@@ -18,15 +19,15 @@ export const syllabusSchema = z.object({
 
 export const chapterSchema = z.object({
   pretest: z.string().trim().min(1),
-  content: z.string().trim().min(1).refine((value) => value.split(/\s+/).length <= 600, {
-    message: "Chapter content must be 600 words or fewer",
+  content: z.string().trim().min(1).refine((value) => value.split(/\s+/).length <= LESSON_MAX_WORDS, {
+    message: `Chapter content must be ${LESSON_MAX_WORDS} words or fewer`,
   }),
   summary: z.string().trim().min(1),
 });
 
 export const explanationSchema = z.object({
-  content: z.string().trim().min(1).refine((value) => value.split(/\s+/).length <= 600, {
-    message: "Explanation content must be 600 words or fewer",
+  content: z.string().trim().min(1).refine((value) => value.split(/\s+/).length <= LESSON_MAX_WORDS, {
+    message: `Explanation content must be ${LESSON_MAX_WORDS} words or fewer`,
   }),
 }).strict();
 

@@ -5,8 +5,9 @@ export class CodexError extends Error {
     public readonly code: CodexErrorCode,
     message: string,
     public readonly retryable: boolean,
+    options?: ErrorOptions,
   ) {
-    super(message);
+    super(message, options);
     this.name = "CodexError";
   }
 }

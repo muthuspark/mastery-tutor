@@ -6,6 +6,7 @@ import { readMigrationFiles } from "drizzle-orm/migrator";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { z } from "zod";
+import { migrateSavedLessonMath } from "./markdown-migration";
 import { normalizeEmail } from "../auth-config";
 
 export async function migrateOwnedDatabase(sqlite: Database.Database, databaseFile: string, email: string) {
@@ -41,4 +42,5 @@ export async function migrateOwnedDatabase(sqlite: Database.Database, databaseFi
     }
     if ((sqlite.pragma("foreign_key_check") as unknown[]).length) throw new Error("Migration failed relationship validation");
   }).immediate();
+  await migrateSavedLessonMath(sqlite, databaseFile);
 }

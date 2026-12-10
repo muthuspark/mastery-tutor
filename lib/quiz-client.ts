@@ -1,5 +1,5 @@
-export type QuizQuestion = { id: string; type: "mcq"; prompt: string; options: string[]; isReview: boolean };
-export type QuizResponse = { assessmentId: string; questions: QuizQuestion[] };
+export type QuizQuestion = { id: string; type: "mcq"; prompt: string; options: string[]; isReview: boolean; objectiveIndex?: number; kind?: string };
+export type QuizResponse = { assessmentId: string; questions: QuizQuestion[]; coverage?: { objectiveIndex: number; description: string; questionNumbers: number[] }[] };
 export type QuizPreparation = QuizResponse | { status: "generating" };
 
 export class QuizLoadError extends Error {

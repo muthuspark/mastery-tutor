@@ -2,8 +2,9 @@ import "server-only";
 import { and, eq } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { db } from "./db";
-import { assessmentSessions, chapters, courses, questions } from "./db/schema";
+import { assessmentSessions, chapters, courses, questions, questionCoverage } from "./db/schema";
 import { normalizeOption } from "./assessment-quality";
+import type { QuestionKind } from "./assessment-blueprint";
 
 export class AssessmentError extends Error {
   constructor(
@@ -16,6 +17,9 @@ export class AssessmentError extends Error {
 export type AssessmentQuestion = typeof questions.$inferSelect & {
   sourceVersion: number;
   preparationVersion: number;
+  objectiveIndex?: number;
+  kind?: QuestionKind;
+  objectiveDescription?: string;
 };
 export type AssessmentSnapshot = { questions: AssessmentQuestion[] };
 export type AssessmentTx = Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -93,15 +97,19 @@ export function openAssessment(userId: string, chapterId: string) {
       .run();
 }
 export function publicAssessment(row: typeof assessmentSessions.$inferSelect) {
+  const primary = row.snapshot.questions.filter(question => question.chapterId === row.chapterId && !question.isReview);
+  const mapped = primary.length > 0 && primary.every(question => question.objectiveIndex !== undefined && question.objectiveDescription);
   return {
     assessmentId: row.id,
+    ...(mapped ? { coverage: [...new Set(primary.map(question => question.objectiveIndex!))].sort((a, b) => a - b).map(objectiveIndex => ({ objectiveIndex, description: primary.find(question => question.objectiveIndex === objectiveIndex)!.objectiveDescription!, questionNumbers: row.snapshot.questions.flatMap((question, index) => question.chapterId === row.chapterId && question.objectiveIndex === objectiveIndex ? [index + 1] : []) })) } : {}),
     questions: row.snapshot.questions.map(
-      ({ id, type, prompt, options, isReview }) => ({
+      ({ id, type, prompt, options, isReview, objectiveIndex, kind }) => ({
         id,
         type,
         prompt,
         options,
         isReview,
+        ...(objectiveIndex !== undefined ? { objectiveIndex, kind } : {}),
       }),
     ),
   };
@@ -139,10 +147,12 @@ export function issueAssessment(
               .get();
           if (!chapter || course?.userId !== userId)
             throw new AssessmentError("Question unavailable.");
+          const coverage = tx.select().from(questionCoverage).where(eq(questionCoverage.questionId, q.id)).get();
           return {
             ...q,
             sourceVersion: chapter.contentGenerationVersion,
             preparationVersion: course.preparationVersion,
+            ...(coverage && chapter.objectives[coverage.objectiveIndex] ? { objectiveIndex: coverage.objectiveIndex, kind: coverage.kind, objectiveDescription: chapter.objectives[coverage.objectiveIndex] } : {}),
           };
         }),
       };

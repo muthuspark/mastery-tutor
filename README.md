@@ -16,13 +16,13 @@ The course view keeps the full path visible while making only the next chapter a
 
 New courses prepare in the background. The app saves your full learning request, builds a course brief and 1–24 focused chapters, and reviews the plan before making it available. The course page shows preparation, review, or repair status. You can leave and return; interrupted jobs resume after the server restarts. If preparation fails, use **Try again** on that course instead of creating a duplicate.
 
-Each new lesson and quiz also receives a separate quality review. Generation allows one structural-validation repair and one content-review repair, with at most three drafts total. Review findings are logged, and persistent failures retain the reason for retrying. Lessons use the accepted course plan and stay within 600 words. Quizzes use the accepted lesson and its objectives. Review adds preparation time and can miss mistakes; it does not certify factual accuracy or learning outcomes. Existing courses keep their saved content, progress, and earlier generation policy.
+Each new lesson and quiz also receives a separate quality review. Generation allows one structural-validation repair and two targeted content-review repairs, with at most four drafts total. Malformed review output is retried against the same draft. Operational review outcomes are recorded, and persistent failures retain diagnostic information on the backend. Lessons use the accepted course plan and stay within 900 words. Quizzes use the accepted lesson and its objectives. Review adds preparation time and can miss mistakes; it does not certify factual accuracy or learning outcomes. Existing courses keep their saved content, progress, and earlier generation policy.
 
 ![Reading view](docs/screenshots/chapter.png)
 
 Each chapter is short, rendered with Markdown, math, and syntax-highlighted code, followed by a single check for understanding.
 
-Generated lessons must pass Markdown math validation before they are saved as ready. Use `$...$` for inline math. For display math, place each `$$` delimiter on its own line, with the equation between them and blank lines around the block. Keep prose outside math blocks and use KaTeX-supported commands. A failed draft gets one repair attempt with its validation errors; persistent failures are not published and can be regenerated. Saved lessons are checked again before rendering.
+Generated lessons must pass Markdown math validation before they are saved as ready. Use `$$...$$` for inline math; single dollar signs are literal currency. Saved recognizable `$formula$` expressions are normalized to double-dollar delimiters on startup and through a compatibility reader. Code, prices, assessment responses, and scores are preserved. For display math, place each `$$` delimiter on its own line, with the equation between them and blank lines around the block. Keep prose outside math blocks and use KaTeX-supported commands. A failed draft gets one repair attempt with its validation errors; persistent failures are not published and can be regenerated. Saved lessons are checked again before rendering.
 
 ![QnA view](docs/screenshots/quiz.png)
 
@@ -300,4 +300,29 @@ Initial setup seeds pending misses and saved valid concepts from passed chapters
 
 Reviews grade saved MCQs locally, without AI calls. Leaving a batch does not record answers; its questions can be resumed, but unsent selections are not saved across navigation. Submission, scheduling and the saved result commit together. Identical retries return that result once. Chapter quizzes likewise require a complete server-issued assessment identity; old browser tabs must reload. Historical free-text records remain readable; new assessment submissions use MCQs. The existing inclusive 80% chapter threshold and equal weighting of issued chapter/review questions are preserved. Standalone reviews do not change chapter scores, unlocks or completion.
 
-Apply additive migrations 0013 and 0014 through the normal deployment/startup migration command before serving this version, and restart all application processes sharing the database. No external scheduler or notification service is required. The bounded runtime assessment fix is included; the separate Lean verification pilot is not part of this feature. Focused browser checks run with `npx playwright test e2e/todays-study.spec.ts` using the isolated login fixture database and controlled external transports.
+Apply additive migrations 0013–0015 through the normal deployment/startup migration command before serving this version, and restart all application processes sharing the database. No external scheduler or notification service is required. The bounded runtime assessment fix is included; the separate Lean verification pilot is not part of this feature. Focused browser checks run with `npx playwright test e2e/todays-study.spec.ts` using the isolated login fixture database and controlled external transports.
+
+### Lesson structure and assessment coverage
+
+New lessons and alternative explanations use three sections: **Concept and mechanism**,
+**Worked example**, and **Assumptions and limits**. Standard technical terms are
+explained when first introduced, and mechanism depth follows the learner background
+and selected explanation level. Existing accepted content and completion records
+remain available.
+
+New ten-question assessments use an objective blueprint. Each chapter objective
+receives at least two questions; eight questions require application, diagnosis or
+prediction, and two check foundational recall. Application slots explicitly require model selection, comparison of approaches, or deriving and interpreting a result; changing numbers in the same substitution exercise is insufficient. The generator must retain this map,
+avoid conspicuous option-length cues, and pass content review and independent
+answer checking. The quiz exposes a learning-objective overview for mapped questions.
+Historical quizzes without a map do not claim measured coverage. Retakes use fresh
+questions and can assign extra questions to missed objectives while covering the
+whole chapter. The existing 80% progression threshold remains in place.
+
+Probability lessons on Bayes and base rates include an unscored interactive alarm
+example. Learners predict an outcome, then change the prior failure rate, sensitivity
+and false-positive rate to inspect expected counts and the posterior probability.
+The example handles zero-probability conditioning explicitly and does not submit
+assessment or review evidence.
+
+DeepSeek quiz drafting and independent answer checks use low reasoning effort to improve calculations and distractors. The overall coverage/style review and other writing tasks retain their direct response mode. This can take longer than direct generation; bounded content review and independent answer checks still gate publication. [Provider reasoning controls](https://api-docs.deepseek.com/guides/thinking_mode/).

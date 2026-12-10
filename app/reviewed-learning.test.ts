@@ -15,7 +15,7 @@ vi.mock("@/lib/db", async () => {
 vi.mock("@/lib/agent", async (original) => ({ ...await original<typeof import("@/lib/agent")>(), agentForRequest: vi.fn().mockResolvedValue("codex"), runAgentObject: vi.fn() }));
 vi.mock("@/lib/wikipedia-images", () => ({ findWikipediaImages: vi.fn().mockResolvedValue([]) }));
 import { db } from "@/lib/db";
-import { chapters, courses, generationJobs, questions } from "@/lib/db/schema";
+import { chapters, courses, generationJobs, questions, questionCoverage, attempts, answers } from "@/lib/db/schema";
 import { runAgentObject } from "@/lib/agent";
 import { generateChapterContent } from "@/lib/chapter";
 import { generateQuiz } from "@/lib/quiz";
@@ -23,6 +23,8 @@ import { GET as readChapter } from "@/app/api/chapters/[id]/route";
 import { GET as readQuiz } from "@/app/api/chapters/[id]/quiz/route";
 import { POST as retryQuiz } from "@/app/api/chapters/[id]/quiz/retry/route";
 import { PATCH } from "@/app/api/courses/[id]/route";
+import { balanceQuizOptions } from "@/lib/assessment-quality";
+import { assessmentBlueprint } from "@/lib/assessment-blueprint";
 import { samplePlan } from "../test/quality-fixtures";
 
 const chapterId = "00000000-0000-4000-8000-000000000123";
@@ -54,10 +56,22 @@ it("reviews the normalized lesson and grounds quiz writing and review in the acc
   expect(lessonPrompt).toContain("Explain isolation mechanisms");
   expect(lessonPrompt).toContain("Complete accepted outline");
   expect(lessonPrompt).toContain("Trace two processes reading the same address");
-  vi.mocked(runAgentObject).mockReset().mockResolvedValueOnce({ questions: Array.from({ length: 10 }, (_, idx) => ({ type: "mcq", prompt: `Trace ${idx}`, options: ["Private", "Shared", "Unmapped", "Disk"], modelAnswer: "Private", rubric: "Correct mapping", conceptTag: "isolation" })) }).mockResolvedValueOnce({ issues: [] }).mockImplementation(async (_agent, _task, prompt) => ({ answerIndex: JSON.parse(prompt.split("Question (JSON data): ")[1]).options.indexOf("Private"), reasoning: "Separate address mappings" }));
+  vi.mocked(runAgentObject).mockReset().mockImplementation(async (_agent, task, prompt) => {
+    if (task === "quiz") {
+      return { questions: assessmentBlueprint(samplePlan().chapters[0].objectives).map((assignment, index) => ({ ...assignment, type: "mcq", prompt: `Trace ${index}`, options: ["Private", "Shared", "Unmapped", "Disk"], modelAnswer: "Private", rubric: "Correct mapping", conceptTag: "isolation" })) };
+    }
+    if (prompt.startsWith("Independently solve")) return { answerIndex: JSON.parse(prompt.split("Question (JSON data): ")[1]).options.indexOf("Private"), reasoning: "Separate address mappings" };
+    return { issues: [] };
+  });
   await generateQuiz(chapterId, "codex", 1);
   for (const call of vi.mocked(runAgentObject).mock.calls.slice(0, 2)) expect(call[2]).toContain("Two processes map address 42");
   expect(db.select().from(questions).all()).toHaveLength(10);
+  expect(db.select().from(questionCoverage).all()).toHaveLength(10);
+  const response = await readQuiz(new Request("http://localhost"), context);
+  const assessment = await response.json();
+  expect(assessment.coverage).toEqual([{ objectiveIndex: 0, description: "Trace a protected memory access", questionNumbers: [1,2,3,4,5,6,7,8,9,10] }]);
+  expect(assessment.questions[0]).toHaveProperty("kind", "application");
+  expect(JSON.stringify(assessment)).not.toContain("modelAnswer");
 });
 
 it("does not publish a lesson that repeatedly fails review", async () => {
@@ -106,4 +120,19 @@ it("rejects edits if first-lesson publication starts study while review is runni
   });
   expect((await edit()).status).toBe(409);
   expect(db.select().from(chapters).get()?.title).toBe("Process isolation");
+});
+
+
+it("prepares fresh questions after a passed attempt while preserving completion", async () => {
+  db.update(chapters).set({ status: "passed", content: "Accepted lesson", contentGenerationStatus: "ready", quizGenerationStatus: "ready", quizGenerationVersion: 1 }).where(eq(chapters.id, chapterId)).run();
+  const now = new Date();
+  const rows = balanceQuizOptions(Array.from({ length: 10 }, (_, index) => ({ id: `used-${index}`, chapterId, type: "mcq" as const, prompt: `Old scenario ${index}`, options: ["Correct", "Wrong", "Other", "Neither"], modelAnswer: "Correct", rubric: "Derivation", conceptTag: "isolation", createdAt: now })));
+  db.insert(questions).values(rows).run();
+  db.insert(attempts).values({ id: "passed-attempt", chapterId, attemptNo: 1, score: 1, passed: true, createdAt: now }).run();
+  db.insert(answers).values({ id: "used-answer", attemptId: "passed-attempt", questionId: rows[0].id, response: "Correct", score: 1, feedback: "Correct.", createdAt: now }).run();
+  const response = await readQuiz(new Request("http://localhost"), context);
+  expect(response.status).toBe(202);
+  expect(db.select().from(generationJobs).all()).toHaveLength(1);
+  expect(db.select().from(chapters).get()?.status).toBe("passed");
+  expect(db.select().from(attempts).get()?.passed).toBe(true);
 });

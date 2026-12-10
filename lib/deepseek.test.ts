@@ -81,3 +81,12 @@ it.each([false, true])("aborts the full call, including a stalled body (%s)", as
   expect(await result).toMatchObject({ code: "timeout", retryable: true });
   expect(mockFetch.mock.calls[0][1]?.signal?.aborted).toBe(true);
 });
+
+
+it("preserves private schema diagnostics for repair while keeping its message generic", async () => {
+  mockFetch.mockResolvedValue(Response.json(envelope('{"answer":3}')));
+  const error = await runDeepSeekObject("teach", schema).catch((failure: unknown) => failure);
+  expect(error).toMatchObject({ code: "invalid_output", message: "DeepSeek returned invalid structured output." });
+  expect((error as Error).cause).toBeInstanceOf(z.ZodError);
+  expect(String(error)).not.toContain("answer");
+});

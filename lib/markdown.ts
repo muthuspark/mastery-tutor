@@ -8,6 +8,7 @@ import remarkRehype from "remark-rehype";
 import rehypeKatex from "rehype-katex";
 import rehypeStringify from "rehype-stringify";
 import rehypeShiki from "@shikijs/rehype";
+import { mathOptions, normalizeLegacyMath } from "./markdown-math";
 import { lessonMathIssues } from "./lesson-math";
 import { QualityError } from "./quality-contracts";
 
@@ -52,13 +53,14 @@ function rehypeImages() {
 }
 
 export async function renderMarkdown(markdown: string) {
+  markdown = normalizeLegacyMath(markdown);
   if (lessonMathIssues(markdown).length) {
     throw new QualityError("This lesson contains invalid math formatting. Regenerate it to try again.");
   }
   const file = await unified()
     .use(remarkParse)
     .use(remarkGfm)
-    .use(remarkMath)
+    .use(remarkMath, mathOptions)
     .use(remarkRehype)
     .use(rehypeImages)
     .use(rehypeMermaid)

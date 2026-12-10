@@ -54,7 +54,7 @@ export async function GET(request: Request, context: RouteContext) {
       if (staleIds.length) db.delete(questions).where(inArray(questions.id, staleIds)).run();
       current = [];
     }
-    if (current.length < 10 || (attempt && !attempt.passed && current.some((question) => latestAttemptIds.has(question.id)))) {
+    if (current.length < 10 || (attempt && current.some((question) => latestAttemptIds.has(question.id)))) {
       const hasReadyContent = chapter.contentGenerationStatus === "ready"
         || (chapter.contentGenerationStatus === "pending" && chapter.contentGenerationVersion === 1 && chapter.generatedAt);
       if (!chapter.content || !hasReadyContent) {

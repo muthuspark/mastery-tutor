@@ -55,6 +55,12 @@ export const reviewSchema = z.object({
     evidence: text.max(1000),
     guidance: text.max(1000),
   })).max(20),
+}).superRefine((review, context) => {
+  review.issues.forEach((issue, index) => {
+    if (issue.severity === "blocking" && /^(?:no (?:change|correction|fix|action)s? (?:is |are )?(?:needed|required)\b|no error(?: here)?[.!]?$|not (?:an? )?issue[.!]?$)/i.test(issue.guidance)) {
+      context.addIssue({ code: "custom", path: ["issues", index, "guidance"], message: "A blocking finding must describe an actionable defect. Omit findings that say no change is needed; review the same draft again without inventing an issue." });
+    }
+  });
 });
 
 export type CourseBrief = z.infer<typeof courseBriefSchema>;

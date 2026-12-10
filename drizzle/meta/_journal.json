@@ -106,6 +106,13 @@
       "when": 1793435251493,
       "tag": "0014_calendar_study",
       "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "6",
+      "when": 1796823759556,
+      "tag": "0015_assessment_coverage",
+      "breakpoints": true
     }
   ]
 }

@@ -4,7 +4,7 @@ test("saves, reloads, edits, and clears a learner profile", async ({ page, reque
   const original = await (await request.get("/api/profile")).json();
   try {
     await page.goto("/");
-    await page.getByRole("link", { name: "Profile settings" }).click();
+    await page.getByRole("banner").getByRole("link", { name: "Profile settings" }).click();
     const field = page.getByLabel(/About me/);
     await expect(field).toBeEnabled();
     await field.fill("I am an experienced engineer learning biology.");

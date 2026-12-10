@@ -4,7 +4,7 @@ import { z } from "zod";
 import { agentTimeoutMs } from "./agent-timeout";
 import { CodexError } from "./codex-errors";
 
-type DeepSeekOptions = { model?: string; timeoutMs?: number; maxTokens?: number };
+type DeepSeekOptions = { model?: string; timeoutMs?: number; maxTokens?: number; reasoningEffort?: "none" | "low" | "high" | "max" };
 
 const completionSchema = z.object({
   status: z.literal("completed"),
@@ -43,7 +43,7 @@ export async function runDeepSeekObject<T>(
         model: options.model ?? "deepseek-flash",
         stream: false,
         text: { format: { type: "json_schema", name: "tutor_result", schema: z.toJSONSchema(schema) } },
-        reasoning: { effort: "none" },
+        reasoning: { effort: options.reasoningEffort ?? "none" },
         max_output_tokens: options.maxTokens ?? 16384,
         input: [
           { role: "system", content: "Return the requested object using the supplied JSON schema." },
@@ -60,7 +60,14 @@ export async function runDeepSeekObject<T>(
     const messages = envelope.output.filter((item) => item.type === "message" && item.role === "assistant" && item.status === "completed");
     const content = messages.length === 1 ? messages[0].content?.filter((item) => item.type === "output_text") : undefined;
     if (content?.length !== 1 || !content[0].text?.trim()) throw new CodexError("invalid_output", "DeepSeek returned invalid structured output.", true);
-    return schema.parse(JSON.parse(content[0].text));
+    const value: unknown = JSON.parse(content[0].text);
+    try {
+      return schema.parse(value);
+    } catch (error) {
+      // Keep validation diagnostics server-side so a bounded repair can target
+      // the actual contract error without exposing the provider response.
+      throw new CodexError("invalid_output", "DeepSeek returned invalid structured output.", true, { cause: error });
+    }
   } catch (error) {
     if (controller.signal.aborted) throw new CodexError("timeout", "DeepSeek API timed out. Try again.", true);
     if (error instanceof CodexError) throw error;

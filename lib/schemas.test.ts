@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { chapterSchema, explanationSchema, gradeSchema, quizSchema, syllabusSchema } from "./schemas";
 
 describe("LLM contracts", () => {
-  it("accepts a valid chapter and rejects content over 600 words", () => {
+  it("accepts a valid chapter and rejects content over 900 words", () => {
     expect(
       chapterSchema.safeParse({ pretest: "Predict", content: "A short chapter", summary: "Summary" })
         .success,
@@ -10,16 +10,16 @@ describe("LLM contracts", () => {
     expect(
       chapterSchema.safeParse({
         pretest: "Predict",
-        content: Array.from({ length: 601 }, () => "word").join(" "),
+        content: Array.from({ length: 901 }, () => "word").join(" "),
         summary: "Summary",
       }).success,
     ).toBe(false);
   });
 
-  it("validates content-only explanations and enforces the same 600-word limit", () => {
+  it("validates content-only explanations and enforces the same 900-word limit", () => {
     expect(explanationSchema.safeParse({ content: "A short explanation" }).success).toBe(true);
     expect(explanationSchema.safeParse({ content: "  " }).success).toBe(false);
-    expect(explanationSchema.safeParse({ content: Array.from({ length: 601 }, () => "word").join(" ") }).success).toBe(false);
+    expect(explanationSchema.safeParse({ content: Array.from({ length: 901 }, () => "word").join(" ") }).success).toBe(false);
     expect(explanationSchema.safeParse({ content: "A short explanation", summary: "not accepted" }).success).toBe(false);
   });
 

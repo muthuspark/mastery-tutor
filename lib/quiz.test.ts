@@ -68,4 +68,17 @@ it("blindly solves questions without exposing the proposed key or rubric to the 
   expect(review.issues.every(issue => issue.severity === "blocking")).toBe(true);
   expect(run.mock.calls[0][2]).not.toContain("SECRET KEY RATIONALE");
   expect(run.mock.calls[0][2]).not.toContain('"modelAnswer"');
+  expect(run.mock.calls[0][4]).toEqual({ deepSeekReasoningEffort: "low" });
+});
+
+
+it("lets the blind solver correct an option-index mistake without revealing the author key", async () => {
+  const question = { type: "mcq" as const, prompt: "What is 2 + 2?", options: ["3", "4", "5", "6"], modelAnswer: "4", rubric: "PRIVATE AUTHOR RUBRIC", conceptTag: "addition" };
+  const run = vi.fn().mockResolvedValueOnce({ answerIndex: 0, reasoning: "The sum is four." }).mockResolvedValueOnce({ answerIndex: 1, reasoning: "The sum is four; option index 1 states four." });
+  expect(await independentlyReviewQuiz("deepseek", { questions: [question] }, run)).toEqual({ issues: [] });
+  expect(run).toHaveBeenCalledTimes(2);
+  for (const call of run.mock.calls) {
+    expect(call[2]).not.toContain("PRIVATE AUTHOR RUBRIC");
+    expect(call[2]).not.toContain('"modelAnswer"');
+  }
 });

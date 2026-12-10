@@ -46,9 +46,9 @@ function QuizScreen({ params }: { params: { id: string; idx: string } }) {
   const courseQuery = useQuery<CourseResponse>({ queryKey: ["course", params.id], queryFn: () => fetchReadyJson(`/api/courses/${params.id}`), retry: false });
   const chapter = courseQuery.data?.chapters.find((item) => item.idx === Number(params.idx));
   const reviewed = Boolean(courseQuery.data?.course?.qualityPolicyVersion);
-  const quiz = useQuery<QuizPreparation>({ queryKey: ["quiz-v2", params.id, params.idx], enabled: Boolean(chapter?.id) && chapter?.status !== "locked", queryFn: () => fetchQuiz(`/api/chapters/${chapter?.id}/quiz`), retry: retryReadyContent, retryDelay: retryReadyContentDelay, refetchOnWindowFocus: false, refetchInterval: query => query.state.data && "status" in query.state.data ? 1_000 : false, refetchIntervalInBackground: true });
+  const quiz = useQuery<QuizPreparation>({ queryKey: ["quiz-v2", params.id, params.idx], enabled: Boolean(chapter?.id) && chapter?.status !== "locked", queryFn: () => fetchQuiz(`/api/chapters/${chapter?.id}/quiz`), retry: retryReadyContent, retryDelay: retryReadyContentDelay, refetchOnWindowFocus: false, refetchInterval: query => query.state.status !== "error" && query.state.data && "status" in query.state.data ? 1_000 : false, refetchIntervalInBackground: true });
   const assessment = quiz.data && "questions" in quiz.data ? quiz.data : undefined;
-  const preparing = Boolean(quiz.data && "status" in quiz.data);
+  const preparing = !quiz.isError && Boolean(quiz.data && "status" in quiz.data);
   const matchesDraft = draft.assessmentId === assessment?.assessmentId;
   const responses = matchesDraft ? draft.responses : {};
   const currentIndex = matchesDraft ? Math.min(draft.currentIndex, Math.max(0, (assessment?.questions.length ?? 1) - 1)) : 0;
@@ -156,6 +156,7 @@ function QuizScreen({ params }: { params: { id: string; idx: string } }) {
   const [prompt, ...details] = question.prompt.split(/\n\s*\n/);
   return <main id="main-content" tabIndex={-1} className="reading-shell quiz-shell">
     {context}<header className="quiz-header"><div className="quiz-progress-label"><span>{currentIndex + 1} / {questions.length}</span><span>{answered} answered</span></div><progress className="quiz-progress" value={answered} max={questions.length} aria-label="Questions answered" />
+      {assessment?.coverage?.length ? <details className="quiz-coverage"><summary>Learning objectives covered</summary><ul>{assessment.coverage.map(objective => <li key={objective.objectiveIndex}>{objective.description}<span>Questions {objective.questionNumbers.join(", ")}</span></li>)}</ul></details> : null}
       <details className="quiz-overview"><summary>Go to a question</summary><nav aria-label="Questions">{questions.map((item, index) => <button type="button" className="button-secondary ui" key={item.id} disabled={isSubmitting} aria-current={index === currentIndex ? "step" : undefined} aria-label={`Question ${index + 1}, ${responses[item.id] ? "answered" : "unanswered"}`} onClick={() => navigateQuestion(index)}>{index + 1}<span aria-hidden="true">{responses[item.id] ? " ✓" : ""}</span></button>)}</nav></details>
     </header>
     <h1 id={promptId} ref={promptRef} tabIndex={-1} className="display assessment-prompt">{prompt}</h1>

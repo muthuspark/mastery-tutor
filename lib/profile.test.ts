@@ -1,3 +1,4 @@
+import { assessmentBlueprint } from "./assessment-blueprint";
 vi.mock("@/lib/access", () => ({ authorize: async () => ({ user: { id: "test-user" } }) }));
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { randomUUID } from "node:crypto";
@@ -66,7 +67,9 @@ describe("learner profile", () => {
       if (task === "syllabus") return { ...samplePlan(), topic: "Statistics" };
       if (task === "review") return { issues: [] };
       if (task === "chapter") return { content: "A lesson", summary: "Summary", pretest: "Think" };
-      if (task === "quiz") return { questions: Array.from({ length: 10 }, (_, i) => ({ type: "mcq", prompt: `Q${i}`, options: ["A", "B", "C", "D"], modelAnswer: "A", rubric: "Accuracy", conceptTag: "probability" })) };
+      if (task === "quiz") {
+        return { questions: assessmentBlueprint(samplePlan().chapters[0].objectives).map((assignment, index) => ({ ...assignment, type: "mcq", prompt: `Q${index}`, options: ["A", "B", "C", "D"], modelAnswer: "A", rubric: "Accuracy", conceptTag: "probability" })) };
+      }
       return { score: 1, feedback: "Good", missedConcept: null };
     });
     const response = await POST(new Request("http://localhost/api/courses", { method: "POST", body: JSON.stringify({ topic: "Statistics" }) }));

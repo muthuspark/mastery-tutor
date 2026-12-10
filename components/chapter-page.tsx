@@ -9,6 +9,8 @@ import { ReadingPageState } from "@/components/reading-page-state";
 import { SocraticSession } from "./socratic-session";
 import { QuestionContent } from "./question-content";
 import { fetchQuiz } from "@/lib/quiz-client";
+import { ProbabilityLab } from "./probability-lab";
+import { supportsProbabilityLab } from "@/lib/probability-lab";
 
 type Direction = "simpler" | "deeper";
 type ExplanationLevel = 1 | 2 | 3 | 4 | 5 | 6;
@@ -228,6 +230,8 @@ export function ChapterPage() {
         <MermaidContent html={section.html} />
       </section>
     )) : <MermaidContent html={chapterQuery.data.html} />}
+
+    {!preparingVersion && !failedVersion && supportsProbabilityLab(courseQuery.data?.course.topic ?? "", chapterQuery.data.chapter.title) ? <ProbabilityLab /> : null}
 
     {preparingVersion ? <p role="status" className="ui mt-8 text-sm text-[var(--muted)]">Preparing the original explanation. Earlier accepted explanations remain available above.</p> : failedVersion ? <p role="alert" className="ui mt-8 text-sm">Could not prepare the new chapter version. Your earlier explanations remain available above.</p> : null}
     {chapterQuery.data.chapter.pretest ? <section className="mt-8 border-t border-[var(--line)] pt-5" aria-label="Before you continue"><h2 className="text-xl mb-3">Before you continue</h2>{chapterQuery.data.pretestHtml ? <MermaidContent html={chapterQuery.data.pretestHtml} /> : <QuestionContent text={chapterQuery.data.chapter.pretest} />}</section> : null}

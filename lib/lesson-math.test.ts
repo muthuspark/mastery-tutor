@@ -42,7 +42,7 @@ Ordinary prose.`)).toEqual([]);
     expect(lessonMathIssues(markdown)).not.toEqual([]);
   });
 
-  it.each([String.raw`$\frac{1}{$`, String.raw`$\notARealCommand{x}$`])("reports KaTeX errors with a source line: %s", (markdown) => {
+  it.each([String.raw`$\frac{1}{$`, String.raw`$\notARealCommand{x}$`, String.raw`$$\notARealCommand{x}$$`])("reports KaTeX errors with a source line: %s", (markdown) => {
     expect(lessonMathIssues(markdown)).toEqual([expect.stringContaining("Line 1: KaTeX parse error")]);
   });
 

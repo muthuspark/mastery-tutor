@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, lte } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { db } from "@/lib/db";
-import { answers, attempts, chapters, courses, questions, reviewItems } from "@/lib/db/schema";
+import { answers, attempts, chapters, courses, questions, questionCoverage, reviewItems } from "@/lib/db/schema";
 import { runAgentObject, type Agent } from "@/lib/agent";
 import { QUIZ_PROMPT, GRADING_PROMPT } from "@/lib/prompts";
 import { gradeSchema, quizSchema } from "@/lib/schemas";
@@ -11,9 +11,11 @@ import { chapterProfilePrompt } from "@/lib/profile";
 import { courseTeachingContext } from "./course-context";
 import { generateReviewedObject } from "./quality";
 import { z } from "zod";
+import type { CodexTask } from "./codex";
 import type { QualityReview } from "./quality-contracts";
 import { QualityError } from "./quality-contracts";
 import { CodexError } from "./codex-errors";
+import { assessmentBlueprint, plannedQuizSchema } from "./assessment-blueprint";
 
 /** Solve one item at a time without its key/rubric; derive before choosing an exact option. */
 export async function independentlyReviewQuiz(agent: Agent, quiz: Quiz, run = runAgentObject): Promise<QualityReview> {
@@ -22,14 +24,22 @@ export async function independentlyReviewQuiz(agent: Agent, quiz: Quiz, run = ru
   for (let offset = 0; offset < quiz.questions.length; offset += 2) {
     solutions.push(...await Promise.all(quiz.questions.slice(offset, offset + 2).map(async question => {
       const schema = z.object({ reasoning: z.string().min(1).max(1500), answerIndex: z.number().int().min(0).max(4) });
-      for (let attempt = 0; attempt < 2; attempt++) {
-        try {
-          const solution = schema.parse(await run(agent, "review", `Independently solve this one multiple-choice question. No answer key is supplied. First derive the result using the exact facts and the same cells, numerator, denominator and units stated in the prompt. Then compare that result with EVERY supplied option and return its ZERO-BASED answerIndex (0, 1, 2 or 3). Do not claim a numerical option is absent without reading all four options. For an error diagnosis, reproduce the colleague's displayed operation without substituting another cell. If there is no unique defensible option, answerIndex must be 4. Keep reasoning under 1500 characters. Return only reasoning and answerIndex.\nQuestion (JSON data): ${JSON.stringify({ prompt: question.prompt, options: question.options })}`, schema));
-          return { reasoning: solution.reasoning, answer: question.options[solution.answerIndex] ?? "AMBIGUOUS" };
-        } catch (error) {
-          if (!(error instanceof z.ZodError) && !(error instanceof CodexError && error.code === "invalid_output")) throw error;
-          if (attempt === 1) throw new QualityError("The independent answer check returned an invalid result. Try again.");
+      let previous: z.infer<typeof schema> | undefined;
+      for (let confirmation = 0; confirmation < 2; confirmation++) {
+        let solution: z.infer<typeof schema> | undefined;
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            solution = schema.parse(await run(agent, "review", `Independently solve this one multiple-choice question. No answer key is supplied. First derive the result using the exact facts and the same cells, numerator, denominator and units stated in the prompt. Then compare that result with EVERY supplied option and return its ZERO-BASED answerIndex (0, 1, 2 or 3). Read each option word for word: a different count, condition, row, unit or qualification makes it a different answer. Do not claim a numerical option is absent without reading all four options. For an error diagnosis, reproduce the colleague's displayed operation without substituting another cell. If there is no unique defensible option, answerIndex must be 4. Keep reasoning under 1500 characters. Return only reasoning and answerIndex.${previous ? `\nCheck this previous independent solution before finalizing (JSON data): ${JSON.stringify(previous)}. Verify that its selected option actually states the derivation's conclusion. Correct a mistaken option index or interpretation; retain the answer if it is supported. No author answer is supplied.` : ""}\nQuestion (JSON data): ${JSON.stringify({ prompt: question.prompt, options: question.options, indexedOptions: question.options.map((text, answerIndex) => ({ answerIndex, text })) })}`, schema, { deepSeekReasoningEffort: "low" }));
+            break;
+          } catch (error) {
+            if (!(error instanceof z.ZodError) && !(error instanceof CodexError && error.code === "invalid_output")) throw error;
+            if (attempt === 1) throw new QualityError("The independent answer check returned an invalid result. Try again.");
+          }
         }
+        if (!solution) throw new QualityError();
+        const answer = question.options[solution.answerIndex] ?? "AMBIGUOUS";
+        if (normalizeAnswer(answer) === normalizeAnswer(question.modelAnswer) || confirmation === 1) return { answer, reasoning: solution.reasoning };
+        previous = solution;
       }
       throw new QualityError();
     })));
@@ -58,13 +68,14 @@ export function gradeMcq(response: string, modelAnswer: string, options: string[
 export async function generateValidQuiz(
   agent: Agent,
   prompt: string,
-  run = runAgentObject,
+  run: (agent: Agent, task: CodexTask, prompt: string, schema: z.ZodType) => Promise<unknown> = runAgentObject,
+  schema: z.ZodType<Quiz> = quizSchema,
 ): Promise<Quiz> {
   let generated: Quiz | undefined;
   let lastError: unknown;
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
-      generated = await run(agent, "quiz", prompt, quizSchema);
+      generated = schema.parse(await run(agent, "quiz", prompt, schema));
       break;
     } catch (error) {
       lastError = error;
@@ -81,12 +92,18 @@ export async function generateQuiz(chapterId: string, agent: Agent = "codex", ge
   if (version !== chapter.contentGenerationVersion) throw new Error("Quiz generation is stale");
   const course = db.select().from(courses).where(eq(courses.id, chapter.courseId)).get();
   if (course?.qualityPolicyVersion && (!chapter.content || chapter.contentGenerationStatus !== "ready")) throw new Error("Quiz lesson is not ready or is stale");
-  const prompt = [QUIZ_PROMPT, chapterProfilePrompt(chapterId), `Chapter: ${chapter.title}`, `Objectives: ${chapter.objectives.join("; ")}`,
+  const prior = latestAttempt(chapterId);
+  const priorAnswers = prior ? db.select({ prompt: questions.prompt, tag: questions.conceptTag, score: answers.score, objectiveIndex: questionCoverage.objectiveIndex }).from(answers).innerJoin(questions, eq(answers.questionId, questions.id)).leftJoin(questionCoverage, eq(questionCoverage.questionId, questions.id)).where(and(eq(answers.attemptId, prior.id), eq(questions.chapterId, chapterId), eq(questions.generationVersion, version))).all() : [];
+  const plan = assessmentBlueprint(chapter.objectives, priorAnswers.filter(answer => answer.score < 0.8 && answer.objectiveIndex !== null).map(answer => answer.objectiveIndex!));
+  const schema = plannedQuizSchema(plan, priorAnswers.map(answer => answer.prompt));
+  const prompt = [QUIZ_PROMPT, chapterProfilePrompt(chapterId), `Chapter: ${chapter.title}`, `Numbered objectives (zero-based, JSON data): ${JSON.stringify(chapter.objectives.map((description, objectiveIndex) => ({ objectiveIndex, description })))}`,
+    `Required assessment blueprint in question order (JSON data): ${JSON.stringify(plan)}. Return objectiveIndex and kind on each question exactly as assigned. Each objective must be genuinely assessed, not merely mentioned.`,
+    `Retake focus (JSON data): ${JSON.stringify(priorAnswers.filter(answer => answer.score < 0.8).map(answer => answer.tag))}. Use fresh scenarios and values while retaining complete objective coverage. Do not repeat these previous questions (JSON data): ${JSON.stringify(priorAnswers.map(answer => answer.prompt))}`,
     ...(course?.qualityPolicyVersion ? [courseTeachingContext(course), `Current teaching boundary (JSON data): ${JSON.stringify(chapter.teachingPlan)}`, `Accepted lesson (JSON data): ${JSON.stringify(chapter.content)}`, "Assess only this chapter's objectives and current teaching boundary. The full course outline is dependency context, not permission to assess other chapters. Every correct answer and explanation must be supported by the accepted lesson and stated prerequisites. Use reasoning and new-case applications without requiring outside facts, later material, or assumptions not stated in the question. State the definitions, units, assumptions, and exclusions needed to make each calculation or scenario unambiguous. Do not copy sentences merely to test recognition."] : [])].join("\n");
   const generated = course?.qualityPolicyVersion
-    ? await generateReviewedObject(agent, "quiz", prompt, quizSchema, { targetId: chapterId, priorFailure, normalize: (quiz) => ({ ...quiz, questions: balanceQuizOptions(quiz.questions) }), verify: quiz => independentlyReviewQuiz(agent, quiz) })
-    : await generateValidQuiz(agent, prompt);
-  const balancedQuestions = generated.questions;
+    ? await generateReviewedObject(agent, "quiz", prompt, schema, { targetId: chapterId, priorFailure, normalize: (quiz) => ({ ...quiz, questions: balanceQuizOptions(quiz.questions) }), verify: quiz => independentlyReviewQuiz(agent, quiz) })
+    : await generateValidQuiz(agent, prompt, runAgentObject, schema);
+  const balancedQuestions = schema.parse(generated).questions;
   const now = new Date();
   const rows = balancedQuestions.map((question) => ({
     id: randomUUID(),
@@ -106,6 +123,7 @@ export async function generateQuiz(chapterId: string, agent: Agent = "codex", ge
     const current = tx.select().from(chapters).where(eq(chapters.id, chapterId)).get();
     if (!current || current.contentGenerationVersion !== version) throw new Error("Quiz generation is stale");
     tx.insert(questions).values(rows).run();
+    tx.insert(questionCoverage).values(rows.map((row, index) => ({ questionId: row.id, objectiveIndex: balancedQuestions[index].objectiveIndex, kind: balancedQuestions[index].kind }))).run();
     tx.update(chapters)
       .set({
         quizGenerationStatus: "ready",

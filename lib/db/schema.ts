@@ -222,6 +222,13 @@ export const questions = sqliteTable(
   }),
 );
 
+// Optional for historical questions; generated assessments persist their reviewed objective map.
+export const questionCoverage = sqliteTable("question_coverage", {
+  questionId: text("question_id").primaryKey().references(() => questions.id, { onDelete: "cascade" }),
+  objectiveIndex: integer("objective_index").notNull(),
+  kind: text("kind", { enum: ["application", "diagnosis", "prediction", "recall"] }).notNull(),
+});
+
 export const attempts = sqliteTable(
   "attempts",
   {
