@@ -1,4 +1,5 @@
 "use client";
+import { formatConceptLabel } from "@/lib/concept-label";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -106,7 +107,7 @@ export function TodaysStudy() {
                 {data.items.map((item) => (
                   <li key={item.id}>
                     <div>
-                      <strong>{item.concept}</strong>
+                      <strong>{formatConceptLabel(item.concept)}</strong>
                       <p>
                         {item.course} · {item.chapter}
                       </p>

@@ -135,3 +135,26 @@ it("stores canonical equations while preserving currency in generated lesson fie
   expect(chapter.pretest).toBe("Find $$x^2$$.");
   expect(chapter.summary).toBe("Formula $$E=mc^2$$; price $20.");
 });
+
+it.each([null, 1])("repairs invalid visuals and saves the scene in the original snapshot (policy %s)", async qualityPolicyVersion => {
+  db.update(courses).set({ qualityPolicyVersion }).where(eq(courses.id, "course")).run();
+  const scene = { type: "projectile", title: "Launch", explanation: "Ideal projectile motion without air resistance.", speed: 15, angle: 45 };
+  const draft = (value: unknown) => ({ content: `Try a launch.\n\n\`\`\`threejs\n${JSON.stringify(value)}\n\`\`\``, pretest: "Predict the path.", summary: "Gravity bends the path." });
+  vi.mocked(runAgentObject).mockResolvedValueOnce(draft({ ...scene, speed: 1000 })).mockResolvedValueOnce(draft(scene)).mockResolvedValueOnce({ issues: [] });
+  const chapter = await generateChapterContent("chapter", "codex", 1);
+  expect(chapter.content).toBe(draft(scene).content);
+  expect(vi.mocked(runAgentObject).mock.calls[0][2]).toContain("fenced threejs blocks");
+  expect(vi.mocked(runAgentObject).mock.calls[1][2]).toContain("supported visual type and parameter ranges");
+  expect(db.select().from(chapterExplanations).get()?.content).toBe(chapter.content);
+});
+
+it("canonicalizes mislabeled vector visuals before saving and flags invalid JSON scenes for repair", async () => {
+  const visual = { type: "vectors", title: "Velocity components", explanation: "Horizontal and vertical velocity.", a: [17.32, 10], b: [0, 0] };
+  const draft = (value: unknown) => ({ content: `Resolve the velocity.\n\n\`\`\`json\n${JSON.stringify(value)}\n\`\`\``, pretest: "Think", summary: "Components" });
+  vi.mocked(runAgentObject).mockResolvedValueOnce(draft({ ...visual, a: [500, 10] })).mockResolvedValueOnce(draft(visual));
+  const chapter = await generateChapterContent("chapter", "codex", 1);
+  expect(chapter.content).toContain("```threejs");
+  expect(chapter.content).not.toContain("```json");
+  expect(chapter.content).toContain("[17.32,10]");
+  expect(vi.mocked(runAgentObject).mock.calls[1][2]).toContain("supported visual type and parameter ranges");
+});

@@ -9,3 +9,14 @@ it("keeps prices readable while rendering explicit and legacy question math", ()
   expect(container.querySelectorAll('.katex')).toHaveLength(2);
   expect(screen.getByText('$code$').tagName).toBe('CODE');
 });
+
+it("renders the reported inline quiz formula without paragraph elements or visible dollar delimiters", () => {
+  const text = String.raw`For $$v_0=20$$ m/s at $$30^\circ$$, compare components. A plan costs $200 or $50.`;
+  const { container } = render(<h1><QuestionContent text={text} inline /></h1>);
+  const heading = screen.getByRole("heading");
+  expect(heading.querySelectorAll(".katex")).toHaveLength(2);
+  expect(heading.querySelector("p")).toBeNull();
+  expect(heading.textContent).not.toContain("$$");
+  expect(heading.textContent).toContain("$200 or $50");
+  expect(container.querySelector("annotation")?.textContent).toBe("v_0=20");
+});

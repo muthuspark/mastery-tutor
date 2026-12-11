@@ -1,4 +1,5 @@
 "use client";
+import { formatConceptLabel } from "@/lib/concept-label";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
@@ -140,17 +141,18 @@ function QuizScreen({ params }: { params: { id: string; idx: string } }) {
     {missedConcepts.length > 0 ? <section aria-labelledby="missed-concepts-heading" className="mt-8">
       <h2 id="missed-concepts-heading" className="display text-2xl">Concepts to revisit</h2>
       <p className="assessment-body mt-2 text-[var(--muted)]">{result.passed ? "Your score passes, but this attempt still shows gaps. Review these concepts in the chapter:" : "This attempt shows gaps in these concepts:"}</p>
-      <ul className="assessment-body mt-3 list-disc space-y-1 pl-6">{missedConcepts.map((concept) => <li key={concept}>{concept}</li>)}</ul>
+      <ul className="assessment-body mt-3 list-disc space-y-1 pl-6">{missedConcepts.map((concept) => <li key={concept}>{formatConceptLabel(concept)}</li>)}</ul>
     </section> : null}
     {!result.passed && result.remediation ? <section aria-labelledby="remediation-heading" className="mt-6">
       <h2 id="remediation-heading" className="display text-2xl">Before trying again</h2>
       <p className="assessment-body mt-2 whitespace-pre-line text-[var(--muted)]">{result.remediation}</p>
     </section> : null}
     <div className={styles.answers}>{result.answers.map((answer, index) => <div className={`${styles.answer} ${answer.score >= 0.8 ? "answer-review--correct" : "answer-review--incorrect"}`} key={`${answer.prompt}-${index}`}>
-      <h2 className={styles.question}>{index + 1}. {answer.prompt}</h2>
-      <p className="assessment-body answer-response whitespace-pre-wrap" aria-label={answer.score >= 0.8 ? "Correct answer" : "Incorrect answer"}><span className="font-semibold">Your answer: </span>{answer.response}</p>
+      <h2 className={styles.question}>{index + 1}. <QuestionContent text={answer.prompt.split(/\n\s*\n/)[0]} inline /></h2>
+      {answer.prompt.split(/\n\s*\n/).length > 1 ? <QuestionContent text={answer.prompt.split(/\n\s*\n/).slice(1).join("\n\n")} /> : null}
+      <p className="assessment-body answer-response whitespace-pre-wrap" aria-label={answer.score >= 0.8 ? "Correct answer" : "Incorrect answer"}><span className="font-semibold">Your answer: </span><QuestionContent text={answer.response} inline /></p>
       <p className={`assessment-body whitespace-pre-wrap ${answer.score >= 0.8 ? "answer-feedback" : "answer-explanation"}`}><span className="font-semibold">{answer.score >= 0.8 ? "Feedback: " : "Explanation: "}</span>{answer.feedback}</p>
-      <p className="assessment-body whitespace-pre-wrap"><span className="font-semibold">Model answer: </span>{answer.modelAnswer}</p>
+      <p className="assessment-body whitespace-pre-wrap"><span className="font-semibold">Model answer: </span><QuestionContent text={answer.modelAnswer} inline /></p>
     </div>)}</div><div className={styles.actions}><Link href={result.passed ? nextHref : `/course/${params.id}/ch/${params.idx}/quiz`} onClick={() => { if (!result.passed) { setResult(null); clearDraft(); if (reviewed) void queryClient.resetQueries({ queryKey: ["quiz-v2", params.id, params.idx] }); else void queryClient.invalidateQueries({ queryKey: ["quiz-v2", params.id, params.idx] }); } }} className="button-primary ui">{result.passed ? result.complete ? "View completed course" : hasNextChapter ? "Continue" : "View course" : "Try again"}</Link><Link href={`/course/${params.id}/ch/${params.idx}`} className={styles.reviewLink}>Review chapter</Link></div></div></main>; }
   const answered = questions.filter(item => responses[item.id]).length;
   const [prompt, ...details] = question.prompt.split(/\n\s*\n/);
@@ -159,7 +161,7 @@ function QuizScreen({ params }: { params: { id: string; idx: string } }) {
       {assessment?.coverage?.length ? <details className="quiz-coverage"><summary>Learning objectives covered</summary><ul>{assessment.coverage.map(objective => <li key={objective.objectiveIndex}>{objective.description}<span>Questions {objective.questionNumbers.join(", ")}</span></li>)}</ul></details> : null}
       <details className="quiz-overview"><summary>Go to a question</summary><nav aria-label="Questions">{questions.map((item, index) => <button type="button" className="button-secondary ui" key={item.id} disabled={isSubmitting} aria-current={index === currentIndex ? "step" : undefined} aria-label={`Question ${index + 1}, ${responses[item.id] ? "answered" : "unanswered"}`} onClick={() => navigateQuestion(index)}>{index + 1}<span aria-hidden="true">{responses[item.id] ? " ✓" : ""}</span></button>)}</nav></details>
     </header>
-    <h1 id={promptId} ref={promptRef} tabIndex={-1} className="display assessment-prompt">{prompt}</h1>
+    <h1 id={promptId} ref={promptRef} tabIndex={-1} className="display assessment-prompt"><QuestionContent text={prompt} inline /></h1>
     {details.length > 0 ? <QuestionContent text={details.join("\n\n")} /> : null}
     <div role="radiogroup" aria-labelledby={promptId}><QuestionChoices name={question.id} options={question.options} selected={responses[question.id]} disabled={isSubmitting} onChange={option => { setResponses({ ...responses, [question.id]: option }); setError(""); }} /></div>
     <p role="status" className="quiz-save-status">{saved === false ? "Your browser could not save this draft. Keep this tab open until you submit." : saved || (matchesDraft && answered) ? "Draft saved on this device." : "Your answers will be saved on this device as you go."}</p>

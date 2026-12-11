@@ -22,6 +22,8 @@ Each new lesson and quiz also receives a separate quality review. Generation all
 
 Each chapter is short, rendered with Markdown, math, and syntax-highlighted code, followed by a single check for understanding.
 
+Chapters and alternate explanations can include interactive Three.js visuals for ideal projectile motion, 2D vector addition, and rotating 3D solids (cube, sphere, cylinder, cone). Generation selects a relevant template and writes bounded JSON in a `threejs` Markdown fence; the app validates the data and owns all rendering code. Visuals open automatically within the chapter, with keyboard controls, reset, numeric results, and a readable fallback when WebGL is unavailable. They remain part of saved chapter versions and Markdown exports. Unsupported topics keep their ordinary explanations; existing chapters gain visuals when regenerated.
+
 Generated lessons must pass Markdown math validation before they are saved as ready. Use `$$...$$` for inline math; single dollar signs are literal currency. Saved recognizable `$formula$` expressions are normalized to double-dollar delimiters on startup and through a compatibility reader. Code, prices, assessment responses, and scores are preserved. For display math, place each `$$` delimiter on its own line, with the equation between them and blank lines around the block. Keep prose outside math blocks and use KaTeX-supported commands. A failed draft gets one repair attempt with its validation errors; persistent failures are not published and can be regenerated. Saved lessons are checked again before rendering.
 
 ![QnA view](docs/screenshots/quiz.png)

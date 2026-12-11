@@ -20,14 +20,14 @@ export const syllabusSchema = z.object({
 export const chapterSchema = z.object({
   pretest: z.string().trim().min(1),
   content: z.string().trim().min(1).refine((value) => value.split(/\s+/).length <= LESSON_MAX_WORDS, {
-    message: `Chapter content must be ${LESSON_MAX_WORDS} words or fewer`,
+    error: issue => `Chapter content must be ${LESSON_MAX_WORDS} words or fewer (received ${String(issue.input).split(/\s+/).length}). Shorten the prose substantially, targeting 500–650 words to leave room for visual JSON.`,
   }),
   summary: z.string().trim().min(1),
 });
 
 export const explanationSchema = z.object({
   content: z.string().trim().min(1).refine((value) => value.split(/\s+/).length <= LESSON_MAX_WORDS, {
-    message: `Explanation content must be ${LESSON_MAX_WORDS} words or fewer`,
+    error: issue => `Explanation content must be ${LESSON_MAX_WORDS} words or fewer (received ${String(issue.input).split(/\s+/).length}). Shorten the prose substantially, targeting 500–650 words to leave room for visual JSON.`,
   }),
 }).strict();
 

@@ -1,6 +1,10 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+
+import { createPortal } from "react-dom";
+import { ChapterVisualBlock } from "./chapter-visual";
+import { parseChapterVisual } from "@/lib/chapter-visuals";
 
 type MermaidContentProps = { html: string };
 
@@ -59,5 +63,24 @@ export function MermaidContent({ html }: MermaidContentProps) {
     return () => { cancelled = true; };
   }, [html, diagramId]);
 
-  return <div ref={contentRef} className="prose prose-lg prose-editorial max-w-none prose-headings:font-normal prose-headings:tracking-tight prose-a:text-[var(--accent)]" dangerouslySetInnerHTML={{ __html: html }} />;
+  const [visualTargets, setVisualTargets] = useState<HTMLElement[]>([]);
+  useEffect(() => {
+    // These targets belong to the rendered Markdown DOM, including nested lists/quotes.
+    const targets = Array.from(contentRef.current?.querySelectorAll<HTMLElement>("[data-chapter-visual]") ?? []);
+    const validTargets = targets.filter(target => {
+      try { return Boolean(parseChapterVisual(decodeURIComponent(target.dataset.chapterVisual ?? ""))); }
+      catch { return false; }
+    });
+    validTargets.forEach(target => target.replaceChildren());
+    setVisualTargets(validTargets);
+  }, [html]);
+
+  return <>
+    <div ref={contentRef} className="prose prose-lg prose-editorial max-w-none prose-headings:font-normal prose-headings:tracking-tight prose-a:text-[var(--accent)]" dangerouslySetInnerHTML={{ __html: html }} />
+    {visualTargets.map((target, index) => {
+      let visual = null;
+      try { visual = parseChapterVisual(decodeURIComponent(target.dataset.chapterVisual ?? "")); } catch { /* Retain the server's readable fallback. */ }
+      return visual ? createPortal(<ChapterVisualBlock key={target.dataset.chapterVisual} visual={visual} />, target, `${index}:${target.dataset.chapterVisual}`) : null;
+    })}
+  </>;
 }

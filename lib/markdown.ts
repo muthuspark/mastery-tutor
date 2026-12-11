@@ -8,6 +8,7 @@ import remarkRehype from "remark-rehype";
 import rehypeKatex from "rehype-katex";
 import rehypeStringify from "rehype-stringify";
 import rehypeShiki from "@shikijs/rehype";
+import { isChapterVisualCandidate, parseChapterVisual } from "./chapter-visuals";
 import { mathOptions, normalizeLegacyMath } from "./markdown-math";
 import { lessonMathIssues } from "./lesson-math";
 import { QualityError } from "./quality-contracts";
@@ -28,6 +29,14 @@ function rehypeMermaid() {
         const code = node.children?.[0];
         const className = code?.properties?.className;
         const isMermaid = node.tagName === "pre" && code?.tagName === "code" && Array.isArray(className) && className.includes("language-mermaid");
+        const source = code?.children?.map((child) => child.value ?? "").join("") ?? "";
+        if (node.tagName === "pre" && code?.tagName === "code" && Array.isArray(className)
+          && (className.includes("language-threejs") || (className.includes("language-json") && isChapterVisualCandidate(source)))) {
+          const visual = parseChapterVisual(source);
+          return visual
+            ? [{ type: "element", tagName: "div", properties: { "data-chapter-visual": encodeURIComponent(JSON.stringify(visual)) }, children: [{ type: "text", value: visual.explanation }] }]
+            : [{ type: "element", tagName: "p", properties: {}, children: [{ type: "text", value: "This interactive visual is unavailable. Continue with the chapter explanation." }] }];
+        }
         if (isMermaid) {
           const chart = code.children?.map((child) => child.value ?? "").join("") ?? "";
           return [{ type: "element", tagName: "div", properties: { className: ["mermaid"], "data-chart": chart }, children: [] }];

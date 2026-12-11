@@ -1,4 +1,5 @@
 "use client";
+import { formatConceptLabel } from "@/lib/concept-label";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -139,7 +140,7 @@ export function StudyReview({ id }: { id: string }) {
         <div className="review-results">
           {result.answers.map((answer) => (
             <section key={answer.id}>
-              <h2>{answer.concept}</h2>
+              <h2>{formatConceptLabel(answer.concept)}</h2>
               <p>{answer.prompt}</p>
               <p>
                 <strong>Your answer:</strong> {answer.response}
@@ -189,7 +190,7 @@ export function StudyReview({ id }: { id: string }) {
               {index + 1}. {question.prompt}
             </legend>
             <p className="review-reason">
-              {question.course} · {question.concept}. {question.reason}
+              {question.course} · {formatConceptLabel(question.concept)}. {question.reason}
             </p>
             {question.options.map((option, i) => (
               <label className="review-option" key={i}>

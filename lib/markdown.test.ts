@@ -64,3 +64,33 @@ it("supports explicit inline/block math beside unescaped prices and legacy equat
   expect(html.match(/class="katex"/g)).toHaveLength(3);
   expect(html).toContain('katex-display');
 });
+
+it("renders validated threejs blocks as safe data while preserving surrounding prose", async () => {
+  const visual = { type: "solid", title: '<script>alert("x")</script>', explanation: "Rotate the cube.", shape: "cube", size: 1 };
+  const html = await renderMarkdown(`Before.\n\n\`\`\`threejs\n${JSON.stringify(visual)}\n\`\`\`\n\nAfter.`);
+  expect(html).toContain("data-chapter-visual=");
+  expect(html).toContain("Rotate the cube.");
+  expect(html).not.toContain("<script>");
+  expect(html).not.toContain("language-threejs");
+  expect(html).toContain("Before.");
+  expect(html).toContain("After.");
+  const encoded = html.match(/data-chapter-visual="([^"]+)"/)![1];
+  expect(JSON.parse(decodeURIComponent(encoded))).toEqual(visual);
+});
+
+it("degrades invalid saved visuals to a readable fallback", async () => {
+  const html = await renderMarkdown('```threejs\n{"type":"custom","script":"alert(1)"}\n```');
+  expect(html).toContain("This interactive visual is unavailable");
+  expect(html).not.toContain("data-chapter-visual");
+  expect(html).not.toContain("alert(1)");
+});
+
+it("renders saved velocity visuals mislabeled as JSON instead of printing their scene data", async () => {
+  const visual = { type: "vectors", title: "Decompose a launch velocity", explanation: "Resolve the launch into perpendicular components.", a: [17.32, 10], b: [0, 0] };
+  const html = await renderMarkdown(`Before.\n\n\`\`\`json\n${JSON.stringify(visual)}\n\`\`\`\n\nAfter.`);
+  expect(html).toContain("data-chapter-visual=");
+  expect(html).not.toContain("language-json");
+  expect(html).toContain("Before.");
+  expect(html).toContain("After.");
+  expect(await renderMarkdown('```json\n{"message":"ordinary code"}\n```')).toContain("ordinary code");
+});
